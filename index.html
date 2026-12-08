@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FerieFlow — Pianifica le tue Ferie</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Pianifica le tue ferie in modo semplice con vista estesa multi-mese e salvataggio locale." />
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    /* Evita selezione testo durante click rapidi sui giorni */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-8">
+
+  <!-- Toast notifiche -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col items-center sm:items-end gap-2 sm:max-w-xs pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+
+    <!-- HEADER COMPATTO -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">FerieFlow</h1>
+            <span id="save-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 transition-all">
+              <span id="save-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="save-status-text">Salvato in locale</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">1 giorno = 8 ore • Tocca i giorni sul calendario</p>
+        </div>
+      </div>
+
+      <!-- Azioni rapide -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btn-install-pwa" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          Installa App
+        </button>
+
+        <button id="btn-export" type="button" title="Esporta backup JSON" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
+          Esporta
+        </button>
+
+        <label title="Importa backup JSON" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition cursor-pointer">
+          Importa
+          <input id="input-import" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <button id="btn-reset" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/20 transition">
+          Azzera
+        </button>
+
+        <button id="btn-theme" type="button" aria-label="Cambia tema" class="p-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- BARRA PARAMETRI ESSENZIALI + CONTATORI -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <!-- 4 Input Primari (Ore + Mese target) -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <label for="input-total-hours" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Totale ferie (ore)
+            </label>
+            <span id="hint-total-days" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">= 0 gg</span>
+          </div>
+          <div class="relative">
+            <input id="input-total-hours" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Es. 160"
+              class="w-full px-3.5 py-2.5 pr-12 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400 pointer-events-none">ore</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <label for="input-monthly-accrual-hours" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Maturazione mensile
+            </label>
+            <span id="hint-accrual-days" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">+0 gg/mese</span>
+          </div>
+          <div class="relative">
+            <input id="input-monthly-accrual-hours" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Es. 14.67"
+              class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400 pointer-events-none">ore/mese</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <label for="input-plan-from" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Pianifica da
+            </label>
+            <span id="hint-months-count" class="text-[11px] font-medium text-slate-400">0 mesi</span>
+          </div>
+          <input id="input-plan-from" type="month"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <label for="input-plan-until" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Pianifica fino a
+            </label>
+            <span id="hint-months-count" class="text-[11px] font-medium text-slate-400">0 mesi</span>
+          </div>
+          <input id="input-plan-until" type="month"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- 3 Contatori KPI (Giorni principali + equivalente in Ore) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 border border-slate-200/60 dark:border-slate-800 flex sm:block items-center justify-between">
+          <div>
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Disponibili totali</div>
+            <div id="stat-available" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900 dark:text-white">0 gg</div>
+          </div>
+          <div id="stat-available-sub" class="text-xs text-slate-500 dark:text-slate-400 sm:mt-0.5 text-right sm:text-left">0 ore totali</div>
+        </div>
+
+        <div class="rounded-xl bg-indigo-500/10 p-3.5 border border-indigo-500/20 flex sm:block items-center justify-between">
+          <div>
+            <div class="text-xs font-medium text-indigo-600 dark:text-indigo-400">Pianificate</div>
+            <div id="stat-planned" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-indigo-600 dark:text-indigo-400">0 gg</div>
+          </div>
+          <div id="stat-planned-sub" class="text-xs text-indigo-600/80 dark:text-indigo-300/80 sm:mt-0.5 text-right sm:text-left">0 ore • 0 periodi</div>
+        </div>
+
+        <div id="stat-remaining-card" class="rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex sm:block items-center justify-between">
+          <div>
+            <div id="stat-remaining-label" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">Rimanenti</div>
+            <div id="stat-remaining" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400">0 gg</div>
+          </div>
+          <div id="stat-remaining-sub" class="text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-right sm:text-left">0 ore ancora libere</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLLI CALENDARIO: SWITCH VISTA + MODALITÀ CLICK + LEGENDA -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 sm:px-5 shadow-sm">
+      <!-- Switch Vista Estesa / Singolo Mese + Modalità selezione -->
+      <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto">
+        <div class="grid grid-cols-2 sm:inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold">
+          <button id="btn-view-extended" type="button" class="px-3 py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition text-center">
+            Vista Estesa
+          </button>
+          <button id="btn-view-single" type="button" class="px-3 py-2 rounded-lg text-slate-500 dark:text-slate-400 transition text-center">
+            Singolo Mese
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold">
+          <button id="btn-mode-toggle" type="button" class="px-3 py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition text-center" title="Tocca ogni giorno per aggiungerlo o toglierlo">
+            Click singolo
+          </button>
+          <button id="btn-mode-range" type="button" class="px-3 py-2 rounded-lg text-slate-500 dark:text-slate-400 transition text-center" title="Tocca inizio e fine per selezionare un intero periodo">
+            Intervallo Da → A
+          </button>
+        </div>
+      </div>
+
+      <!-- Legenda compatta -->
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie (8h)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo (0h)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend (0h)</span>
+      </div>
+    </section>
+
+    <!-- BANNER SELEZIONE INTERVALLO IN CORSO -->
+    <div id="range-helper-banner" class="hidden rounded-xl bg-indigo-600 text-white px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 shadow-sm">
+      <span id="range-helper-text">Seleziona la data di fine intervallo...</span>
+      <button id="btn-cancel-range" type="button" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-semibold transition shrink-0">
+        Annulla
+      </button>
+    </div>
+
+    <!-- CONTENITORE CALENDARIO (VISTA ESTESA O SINGOLO MESE) -->
+    <main id="calendar-container" class="no-select"></main>
+
+    <!-- RIEPILOGO COMPATTO PERIODI PIANIFICATI -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm sm:text-base font-bold">Periodi pianificati</h2>
+        <button id="btn-clear-days" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition">
+          Rimuovi tutti
+        </button>
+      </div>
+      <div id="periods-list" class="flex flex-wrap gap-2"></div>
+    </section>
+
+  </div>
+
+  <!-- MODALE CONFERMA (Ottimizzata anche per mobile) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold">Conferma</h3>
+      <p id="confirm-msg" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+      <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
+        <button id="confirm-cancel" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Annulla
+        </button>
+        <button id="confirm-ok" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+          Conferma
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * FerieFlow - Pianificatore Ferie (Input in Ore, Pianificazione in Giorni da 8h)
+     * - Totale ferie e maturazione mensile inseriti in ORE (1 giorno = 8 ore)
+     * - Calendario, periodi e KPI principali gestiti in GIORNI con riferimento ore
+     * - Salvataggio automatico immediato su localStorage con indicatore di stato
+     * - Ottimizzato per mobile (touch target >= 40px, layout fluido senza scroll orizzontale)
+     */
+
+    const STORAGE_KEY = 'ferieflow_hours_v2';
+    const LEGACY_STORAGE_KEY = 'ferieflow_simple_v1';
+    const HOURS_PER_DAY = 8;
+
+    const FIXED_HOLIDAYS_IT = {
+      '01-01': 'Capodanno',
+      '01-06': 'Epifania',
+      '04-25': 'Liberazione',
+      '05-01': 'Festa dei Lavoratori',
+      '06-02': 'Festa della Repubblica',
+      '08-15': 'Ferragosto',
+      '10-04': 'San Francesco',
+      '11-01': 'Tutti i Santi',
+      '12-08': 'Immacolata',
+      '12-25': 'Natale',
+      '12-26': 'Santo Stefano'
+    };
+    
+    function getDefaultPlanFrom() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getDefaultPlanUntil() {
+      const now = new Date();
+      const targetYear = now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+      return `${targetYear}-12`;
+    }
+
+    function getDefaultState() {
+      return {
+        theme: 'dark',
+        totalHours: 160,
+        monthlyAccrualHours: 22,
+        planFrom: getDefaultPlanFrom(),
+        planUntil: getDefaultPlanUntil(),
+        viewMode: 'extended',       // 'extended' | 'single'
+        selectedDates: []           // array ordinato di stringhe 'YYYY-MM-DD'
+      };
+    }
+
+    let state = loadState();
+    let selectionMode = 'toggle'; // 'toggle' | 'range'
+    let rangeStartISO = null;
+    let singleMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let saveIndicatorTimer = null;
+
+    // --- UTILITY DATE & FORMATTAZIONE ---
+    function toISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function fromISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatShortDateIT(iso) {
+      const d = fromISO(iso);
+      return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+    }
+
+    function formatNum(n, maxDecimals = 2) {
+      const val = Number(n) || 0;
+      const rounded = Math.round(val * 100) / 100;
+      return rounded.toLocaleString('it-IT', {
+        minimumFractionDigits: rounded % 1 === 0 ? 0 : 1,
+        maximumFractionDigits: maxDecimals
+      });
+    }
+
+    // Pasquetta dinamica
+    function getEasterMondayISO(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return toISO(new Date(year, month - 1, day + 1));
+    }
+
+    function getHolidayName(dateObj) {
+      const iso = toISO(dateObj);
+      const mmdd = iso.slice(5);
+      if (FIXED_HOLIDAYS_IT[mmdd]) return FIXED_HOLIDAYS_IT[mmdd];
+      if (getEasterMondayISO(dateObj.getFullYear()) === iso) return 'Pasquetta';
+      return null;
+    }
+
+    function isNonWorkingDay(dateObj) {
+      const dow = dateObj.getDay(); // 0=Dom, 6=Sab
+      if (dow === 0 || dow === 6) return true;
+      if (getHolidayName(dateObj)) return true;
+      return false;
+    }
+
+    // --- STORAGE ROCK-SOLID ---
+    function updateSaveBadge(status) {
+      const badge = document.getElementById('save-status-badge');
+      const dot = document.getElementById('save-status-dot');
+      const text = document.getElementById('save-status-text');
+      if (!badge || !dot || !text) return;
+
+      if (status === 'error') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition-all';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+        text.textContent = 'Errore salvataggio';
+        return;
+      }
+
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 transition-all';
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 scale-125 transition-transform';
+      text.textContent = 'Salvato in locale';
+
+      clearTimeout(saveIndicatorTimer);
+      saveIndicatorTimer = setTimeout(() => {
+        if (dot) dot.classList.remove('scale-125');
+      }, 350);
+    }
+
+    function saveState() {
+      try {
+        const payload = JSON.stringify({
+          ...state,
+          updatedAt: new Date().toISOString()
+        });
+        localStorage.setItem(STORAGE_KEY, payload);
+        updateSaveBadge('ok');
+      } catch (e) {
+        console.error('Errore salvataggio locale:', e);
+        updateSaveBadge('error');
+        notify('Impossibile salvare in locale (memoria piena o navigazione privata)', 'error');
+      }
+    }
+
+    function sanitizeDatesArray(arr) {
+      if (!Array.isArray(arr)) return [];
+      const validIsoRegex = /^\d{4}-\d{2}-\d{2}$/;
+      return [...new Set(arr.filter((d) => typeof d === 'string' && validIsoRegex.test(d)))].sort();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = getDefaultState();
+          return {
+            theme: parsed.theme === 'light' ? 'light' : 'dark',
+            totalHours: typeof parsed.totalHours === 'number' && !Number.isNaN(parsed.totalHours) ? Math.max(0, parsed.totalHours) : def.totalHours,
+            monthlyAccrualHours: typeof parsed.monthlyAccrualHours === 'number' && !Number.isNaN(parsed.monthlyAccrualHours) ? Math.max(0, parsed.monthlyAccrualHours) : def.monthlyAccrualHours,
+            planFrom: typeof parsed.planFrom === 'string' && /^\d{4}-\d{2}$/.test(parsed.planFrom) ? parsed.planFrom : def.planFrom,
+            planUntil: typeof parsed.planUntil === 'string' && /^\d{4}-\d{2}$/.test(parsed.planUntil) ? parsed.planUntil : def.planUntil,
+            viewMode: parsed.viewMode === 'single' ? 'single' : 'extended',
+            selectedDates: sanitizeDatesArray(parsed.selectedDates)
+          };
+        }
+
+        // Migrazione automatica eventuale da versione precedente (giorni -> ore)
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          const def = getDefaultState();
+          const migrated = {
+            theme: legacy.theme === 'light' ? 'light' : 'dark',
+            totalHours: typeof legacy.totalDays === 'number' ? Math.max(0, legacy.totalDays * HOURS_PER_DAY) : def.totalHours,
+            monthlyAccrualHours: typeof legacy.monthlyAccrual === 'number' ? Math.max(0, legacy.monthlyAccrual * HOURS_PER_DAY) : def.monthlyAccrualHours,
+            planUntil: typeof legacy.planUntil === 'string' && /^\d{4}-\d{2}$/.test(legacy.planUntil) ? legacy.planUntil : def.planUntil,
+            viewMode: legacy.viewMode === 'single' ? 'single' : 'extended',
+            selectedDates: sanitizeDatesArray(legacy.selectedDates)
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+
+        return getDefaultState();
+      } catch (e) {
+        console.warn('Ripristino stato predefinito dopo errore lettura:', e);
+        return getDefaultState();
+      }
+    }
+
+    // --- CALCOLI (ORE -> GIORNI DA 8 ORE) ---
+    function getMonthsRange() {
+      const now = new Date();
+      const [startY, startM] = (state.planFrom || getDefaultPlanFrom()).split('-').map(Number);
+      const start = new Date(startY, startM - 1, 1);
+      const [endY, endM] = (state.planUntil || getDefaultPlanUntil()).split('-').map(Number);
+      let end = new Date(endY, endM - 1, 1);
+      if (end < start) {
+        end = new Date(start.getFullYear(), start.getMonth(), 1);
+      }
+
+      const months = [];
+      const cursor = new Date(start);
+      let guard = 0;
+      while (cursor <= end && guard < 60) {
+        months.push(new Date(cursor.getFullYear(), cursor.getMonth(), 1));
+        cursor.setMonth(cursor.getMonth() + 1);
+        guard++;
+      }
+      return months;
+    }
+
+    function computeStats() {
+      const months = getMonthsRange();
+      // Mesi futuri successivi al mese corrente fino alla data "Pianifica fino a"
+      const extraMonths = Math.max(0, months.length - 1);
+
+      const baseHours = Math.max(0, Number(state.totalHours) || 0);
+      const monthlyHours = Math.max(0, Number(state.monthlyAccrualHours) || 0);
+      const accruedHours = extraMonths * monthlyHours;
+      const availableHours = baseHours + accruedHours;
+
+      const baseDays = baseHours / HOURS_PER_DAY;
+      const accruedDays = accruedHours / HOURS_PER_DAY;
+      const availableDays = availableHours / HOURS_PER_DAY;
+
+      // Filtra eventuali date oltre l'orizzonte o festivi/weekend
+      const maxMonthStr = state.planUntil || getDefaultPlanUntil();
+      const validDates = state.selectedDates.filter((iso) => {
+        if (iso.slice(0, 7) > maxMonthStr) return false;
+        return !isNonWorkingDay(fromISO(iso));
+      });
+
+      const plannedDays = validDates.length;
+      const plannedHours = plannedDays * HOURS_PER_DAY;
+
+      const remainingDays = availableDays - plannedDays;
+      const remainingHours = availableHours - plannedHours;
+
+      return {
+        monthsCount: months.length,
+        extraMonths,
+        baseHours,
+        monthlyHours,
+        accruedHours,
+        availableHours,
+        baseDays,
+        accruedDays,
+        availableDays,
+        plannedDays,
+        plannedHours,
+        remainingDays,
+        remainingHours,
+        validDates
+      };
+    }
+
+    function groupDatesIntoPeriods(sortedDates) {
+      if (sortedDates.length === 0) return [];
+      const periods = [];
+      let start = sortedDates[0];
+      let prev = sortedDates[0];
+      let count = 1;
+
+      for (let i = 1; i < sortedDates.length; i++) {
+        const curr = sortedDates[i];
+        const cursor = fromISO(prev);
+        cursor.setDate(cursor.getDate() + 1);
+        let allNonWorkingBetween = true;
+        while (toISO(cursor) < curr) {
+          if (!isNonWorkingDay(cursor)) {
+            allNonWorkingBetween = false;
+            break;
+          }
+          cursor.setDate(cursor.getDate() + 1);
+        }
+
+        if (allNonWorkingBetween) {
+          prev = curr;
+          count++;
+        } else {
+          periods.push({ start, end: prev, count });
+          start = curr;
+          prev = curr;
+          count = 1;
+        }
+      }
+      periods.push({ start, end: prev, count });
+      return periods;
+    }
+
+    // --- INTERAZIONE GIORNI ---
+    function handleDayClick(iso) {
+      const dateObj = fromISO(iso);
+      const holiday = getHolidayName(dateObj);
+      if (holiday) {
+        notify(`${formatShortDateIT(iso)} è festivo (${holiday}): non scala ferie`, 'info');
+        return;
+      }
+      if (dateObj.getDay() === 0 || dateObj.getDay() === 6) {
+        notify('Weekend: non scala giorni di ferie', 'info');
+        return;
+      }
+
+      if (selectionMode === 'range') {
+        if (!rangeStartISO) {
+          rangeStartISO = iso;
+          updateRangeBanner();
+          renderCalendars();
+          return;
+        } else {
+          const start = rangeStartISO <= iso ? rangeStartISO : iso;
+          const end = rangeStartISO <= iso ? iso : rangeStartISO;
+          const cursor = fromISO(start);
+          const endD = fromISO(end);
+          const set = new Set(state.selectedDates);
+          let addedCount = 0;
+
+          while (cursor <= endD) {
+            if (!isNonWorkingDay(cursor)) {
+              const dIso = toISO(cursor);
+              if (!set.has(dIso)) addedCount++;
+              set.add(dIso);
+            }
+            cursor.setDate(cursor.getDate() + 1);
+          }
+
+          state.selectedDates = [...set].sort();
+          rangeStartISO = null;
+          updateRangeBanner();
+          saveState();
+          renderAll();
+          notify(`Aggiunti ${addedCount} giorni (${addedCount * HOURS_PER_DAY} ore)`, 'success');
+          return;
+        }
+      }
+
+      const idx = state.selectedDates.indexOf(iso);
+      if (idx >= 0) {
+        state.selectedDates.splice(idx, 1);
+      } else {
+        state.selectedDates.push(iso);
+        state.selectedDates.sort();
+      }
+      saveState();
+      renderAll();
+    }
+
+    function removePeriod(startISO, endISO) {
+      state.selectedDates = state.selectedDates.filter((d) => d < startISO || d > endISO);
+      saveState();
+      renderAll();
+      notify('Periodo rimosso', 'info');
+    }
+
+    // --- RENDERING UI ---
+    function renderStatsAndInputs(syncInputs = true) {
+      if (syncInputs) {
+        document.getElementById('input-total-hours').value = state.totalHours;
+        document.getElementById('input-monthly-accrual-hours').value = state.monthlyAccrualHours;
+        document.getElementById('input-plan-until').value = state.planUntil;
+        document.getElementById('input-plan-from').value = state.planFrom;
+      }
+
+      const stats = computeStats();
+      const periods = groupDatesIntoPeriods(stats.validDates);
+
+      // Suggerimenti conversione ore -> giorni accanto alle label
+      document.getElementById('hint-total-days').textContent = `= ${formatNum(stats.baseDays)} gg`;
+      document.getElementById('hint-accrual-days').textContent = `+${formatNum(stats.monthlyHours / HOURS_PER_DAY)} gg/mese`;
+      document.getElementById('hint-months-count').textContent =
+        stats.extraMonths > 0
+          ? `+${stats.extraMonths} ${stats.extraMonths === 1 ? 'mese futuro' : 'mesi futuri'}`
+          : 'Solo mese corrente';
+
+      // KPI 1: Disponibili totali (giorni + ore)
+      document.getElementById('stat-available').textContent = `${formatNum(stats.availableDays)} gg`;
+      document.getElementById('stat-available-sub').textContent =
+        stats.accruedHours > 0
+          ? `${formatNum(stats.availableHours)} ore (${formatNum(stats.baseHours)}h + ${formatNum(stats.accruedHours)}h)`
+          : `${formatNum(stats.availableHours)} ore totali`;
+
+      // KPI 2: Pianificate (giorni + ore + periodi)
+      document.getElementById('stat-planned').textContent = `${formatNum(stats.plannedDays)} gg`;
+      document.getElementById('stat-planned-sub').textContent =
+        `${formatNum(stats.plannedHours)} ore • ${periods.length} ${periods.length === 1 ? 'periodo' : 'periodi'}`;
+
+      // KPI 3: Rimanenti (giorni + ore)
+      const remEl = document.getElementById('stat-remaining');
+      const remCard = document.getElementById('stat-remaining-card');
+      const remLabel = document.getElementById('stat-remaining-label');
+      const remSub = document.getElementById('stat-remaining-sub');
+
+      remEl.textContent = `${formatNum(stats.remainingDays)} gg`;
+
+      if (stats.remainingHours < -0.01) {
+        remCard.className = 'rounded-xl bg-rose-500/10 p-3.5 border border-rose-500/30 transition-colors flex sm:block items-center justify-between';
+        remLabel.className = 'text-xs font-medium text-rose-600 dark:text-rose-400';
+        remEl.className = 'text-xl sm:text-2xl font-extrabold mt-0.5 text-rose-600 dark:text-rose-400';
+        remSub.className = 'text-xs text-rose-600/80 dark:text-rose-300/80 sm:mt-0.5 text-right sm:text-left';
+        remSub.textContent = `Sforati di ${formatNum(Math.abs(stats.remainingDays))} gg (${formatNum(Math.abs(stats.remainingHours))} ore)`;
+      } else {
+        remCard.className = 'rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex sm:block items-center justify-between';
+        remLabel.className = 'text-xs font-medium text-emerald-600 dark:text-emerald-400';
+        remEl.className = 'text-xl sm:text-2xl font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400';
+        remSub.className = 'text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-right sm:text-left';
+        remSub.textContent = Math.abs(stats.remainingHours) < 0.01
+          ? '0 ore • Tutte pianificate'
+          : `${formatNum(stats.remainingHours)} ore ancora libere`;
+      }
+    }
+
+    function updateViewAndModeButtons() {
+      const extBtn = document.getElementById('btn-view-extended');
+      const singleBtn = document.getElementById('btn-view-single');
+      const activeClass = 'px-3 py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition text-center';
+      const inactiveClass = 'px-3 py-2 rounded-lg text-slate-500 dark:text-slate-400 transition text-center';
+
+      extBtn.className = state.viewMode === 'extended' ? activeClass : inactiveClass;
+      singleBtn.className = state.viewMode === 'single' ? activeClass : inactiveClass;
+
+      const toggleBtn = document.getElementById('btn-mode-toggle');
+      const rangeBtn = document.getElementById('btn-mode-range');
+      toggleBtn.className = selectionMode === 'toggle' ? activeClass : inactiveClass;
+      rangeBtn.className = selectionMode === 'range' ? activeClass : inactiveClass;
+    }
+
+    function updateRangeBanner() {
+      const banner = document.getElementById('range-helper-banner');
+      const text = document.getElementById('range-helper-text');
+      if (selectionMode === 'range' && rangeStartISO) {
+        banner.classList.remove('hidden');
+        text.textContent = `Inizio: ${formatShortDateIT(rangeStartISO)} — Tocca il giorno di fine periodo`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function buildMonthCardHTML(monthDate, isSingleView = false) {
+      const year = monthDate.getFullYear();
+      const month = monthDate.getMonth();
+      const title = monthDate.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Lun=0..Dom=6
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayISO = toISO(new Date());
+      const selectedSet = new Set(state.selectedDates);
+
+      let monthPlannedCount = 0;
+      const cells = [];
+
+      // Touch target ampi su mobile (>= 40px di altezza anche nella vista estesa)
+      const emptySizeCls = isSingleView ? 'h-12 sm:h-14' : 'h-10 sm:h-9';
+      const cellSizeCls = isSingleView ? 'h-12 sm:h-14 text-sm rounded-xl' : 'h-10 sm:h-9 text-xs rounded-lg';
+
+      for (let i = 0; i < startOffset; i++) {
+        cells.push(`<div class="${emptySizeCls}"></div>`);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dObj = new Date(year, month, day);
+        const iso = toISO(dObj);
+        const holiday = getHolidayName(dObj);
+        const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+        const isSelected = selectedSet.has(iso) && !holiday && !isWeekend;
+        const isRangeAnchor = rangeStartISO === iso;
+        const isToday = iso === todayISO;
+
+        if (isSelected) monthPlannedCount++;
+
+        let cls = 'bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 active:scale-95';
+        if (holiday) {
+          cls = 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 cursor-default';
+        } else if (isWeekend) {
+          cls = 'bg-slate-100/60 dark:bg-slate-900/60 text-slate-400 dark:text-slate-600 cursor-default';
+        }
+
+        if (isSelected) {
+          cls = 'bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95';
+        }
+        if (isRangeAnchor) {
+          cls = 'bg-amber-500 text-slate-950 font-bold ring-2 ring-amber-400 active:scale-95';
+        }
+
+        const todayRing = isToday && !isSelected ? 'ring-1 ring-indigo-500 font-bold' : '';
+
+        cells.push(`
+          <button type="button" data-iso="${iso}" title="${holiday ? holiday : iso}"
+            class="${cellSizeCls} min-w-0 flex flex-col items-center justify-center transition ${cls} ${todayRing}">
+            <span>${day}</span>
+            ${isSingleView && holiday ? `<span class="text-[9px] leading-none truncate max-w-full px-1 opacity-80">${holiday}</span>` : ''}
+          </button>
+        `);
+      }
+
+      const navHeader = isSingleView
+        ? `
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <button type="button" id="single-prev" class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Mese precedente">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="text-center">
+              <div class="text-base sm:text-lg font-bold capitalize">${title}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${monthPlannedCount} ${monthPlannedCount === 1 ? 'giorno pianificato' : 'giorni pianificati'}</div>
+            </div>
+            <button type="button" id="single-next" class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Mese successivo">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        `
+        : `
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-sm font-bold capitalize">${title}</h3>
+            ${monthPlannedCount > 0
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${monthPlannedCount} gg</span>`
+              : `<span class="text-[11px] text-slate-400">0 gg</span>`
+            }
+          </div>
+        `;
+
+      return `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl ${isSingleView ? 'p-4 sm:p-6 max-w-2xl mx-auto' : 'p-3.5 sm:p-4'} shadow-sm">
+          ${navHeader}
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 dark:text-slate-500 mb-1">
+            <div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>
+          </div>
+          <div class="grid grid-cols-7 gap-1">
+            ${cells.join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendars() {
+      const container = document.getElementById('calendar-container');
+      const months = getMonthsRange();
+
+      if (state.viewMode === 'single') {
+        const firstM = months[0];
+        const lastM = months[months.length - 1];
+        if (singleMonthCursor < firstM) singleMonthCursor = new Date(firstM);
+        if (singleMonthCursor > lastM) singleMonthCursor = new Date(lastM);
+
+        container.className = 'no-select';
+        container.innerHTML = buildMonthCardHTML(singleMonthCursor, true);
+
+        const prevBtn = document.getElementById('single-prev');
+        const nextBtn = document.getElementById('single-next');
+        if (prevBtn) {
+          prevBtn.disabled = singleMonthCursor <= firstM;
+          if (prevBtn.disabled) prevBtn.classList.add('opacity-40', 'pointer-events-none');
+          prevBtn.addEventListener('click', () => {
+            singleMonthCursor = new Date(singleMonthCursor.getFullYear(), singleMonthCursor.getMonth() - 1, 1);
+            renderCalendars();
+          });
+        }
+        if (nextBtn) {
+          nextBtn.disabled = singleMonthCursor >= lastM;
+          if (nextBtn.disabled) nextBtn.classList.add('opacity-40', 'pointer-events-none');
+          nextBtn.addEventListener('click', () => {
+            singleMonthCursor = new Date(singleMonthCursor.getFullYear(), singleMonthCursor.getMonth() + 1, 1);
+            renderCalendars();
+          });
+        }
+      } else {
+        // 1 colonna su smartphone, 2 su tablet, 3 su desktop, 4 su schermi molto larghi
+        container.className = 'no-select grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4';
+        container.innerHTML = months.map((m) => buildMonthCardHTML(m, false)).join('');
+      }
+    }
+
+    function renderPeriodsList() {
+      const container = document.getElementById('periods-list');
+      const stats = computeStats();
+      const periods = groupDatesIntoPeriods(stats.validDates);
+
+      if (periods.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 dark:text-slate-500">Nessun giorno selezionato. Tocca i giorni lavorativi del calendario per iniziare.</p>`;
+        return;
+      }
+
+      container.innerHTML = periods.map((p) => {
+        const label = p.start === p.end
+          ? formatShortDateIT(p.start)
+          : `${formatShortDateIT(p.start)} → ${formatShortDateIT(p.end)}`;
+
+        return `
+          <span class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-xs font-medium">
+            <span>${label} <strong>(${p.count} gg)</strong></span>
+            <button type="button" data-del-start="${p.start}" data-del-end="${p.end}" aria-label="Rimuovi periodo"
+              class="w-6 h-6 rounded-lg hover:bg-indigo-500/20 inline-flex items-center justify-center text-indigo-600 dark:text-indigo-300 text-sm font-bold">
+              &times;
+            </button>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function renderAll(syncInputs = true) {
+      renderStatsAndInputs(syncInputs);
+      updateViewAndModeButtons();
+      updateRangeBanner();
+      renderCalendars();
+      renderPeriodsList();
+    }
+
+    // --- NOTIFICHE & MODALE ---
+    function notify(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900',
+        error: 'bg-rose-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-medium transition-opacity duration-200 max-w-full ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 200);
+      }, 2400);
+    }
+
+    function askConfirm(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = message;
+        modal.classList.remove('hidden');
+
+        const okBtn = document.getElementById('confirm-ok');
+        const cancelBtn = document.getElementById('confirm-cancel');
+
+        function done(res) {
+          modal.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          resolve(res);
+        }
+        function onOk() { done(true); }
+        function onCancel() { done(false); }
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+      });
+    }
+
+    // --- PWA MANIFEST DINAMICO ---
+    function initPWA() {
+      try {
+        const manifest = {
+          name: 'FerieFlow — Pianifica Ferie',
+          short_name: 'FerieFlow',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#4f46e5',
+          description: 'Pianifica le tue ferie con vista estesa e salvataggio locale.'
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch {}
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      btn.classList.remove('hidden');
+      btn.classList.add('inline-flex');
+    });
+
+    // --- EVENT LISTENERS ---
+    function bindEvents() {
+      // Tema
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
+        saveState();
+      });
+
+      // Installa PWA
+      document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('btn-install-pwa').classList.add('hidden');
+      });
+
+      // Input principali in ORE + Mese limite
+      document.getElementById('input-total-hours').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.totalHours = Number.isNaN(val) ? 0 : Math.max(0, val);
+        saveState();
+        renderStatsAndInputs(false);
+      });
+
+      document.getElementById('input-monthly-accrual-hours').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.monthlyAccrualHours = Number.isNaN(val) ? 0 : Math.max(0, val);
+        saveState();
+        renderStatsAndInputs(false);
+      });
+
+      document.getElementById('input-plan-from').addEventListener('change', (e) => {
+        if (e.target.value && /^\d{4}-\d{2}$/.test(e.target.value)) {
+          state.planFrom = e.target.value;
+          saveState();
+          renderAll(false);
+        }
+      });
+
+      document.getElementById('input-plan-until').addEventListener('change', (e) => {
+        if (e.target.value && /^\d{4}-\d{2}$/.test(e.target.value)) {
+          state.planUntil = e.target.value;
+          saveState();
+          renderAll(false);
+        }
+      });
+
+      // Switch Vista Estesa / Singolo Mese
+      document.getElementById('btn-view-extended').addEventListener('click', () => {
+        state.viewMode = 'extended';
+        saveState();
+        renderAll(false);
+      });
+
+      document.getElementById('btn-view-single').addEventListener('click', () => {
+        state.viewMode = 'single';
+        saveState();
+        renderAll(false);
+      });
+
+      // Switch Modalità Click singolo / Intervallo
+      document.getElementById('btn-mode-toggle').addEventListener('click', () => {
+        selectionMode = 'toggle';
+        rangeStartISO = null;
+        updateViewAndModeButtons();
+        updateRangeBanner();
+        renderCalendars();
+      });
+
+      document.getElementById('btn-mode-range').addEventListener('click', () => {
+        selectionMode = 'range';
+        rangeStartISO = null;
+        updateViewAndModeButtons();
+        updateRangeBanner();
+        notify('Tocca il giorno di inizio e poi quello di fine', 'info');
+      });
+
+      document.getElementById('btn-cancel-range').addEventListener('click', () => {
+        rangeStartISO = null;
+        updateRangeBanner();
+        renderCalendars();
+      });
+
+      // Click sui giorni del calendario (delegato)
+      document.getElementById('calendar-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-iso]');
+        if (!btn) return;
+        handleDayClick(btn.dataset.iso);
+      });
+
+      // Rimozione singolo periodo dal riepilogo
+      document.getElementById('periods-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del-start]');
+        if (!btn) return;
+        removePeriod(btn.dataset.delStart, btn.dataset.delEnd);
+      });
+
+      // Rimuovi tutti i giorni pianificati
+      document.getElementById('btn-clear-days').addEventListener('click', async () => {
+        if (state.selectedDates.length === 0) return;
+        const ok = await askConfirm('Rimuovi tutte le ferie', 'Vuoi cancellare tutti i giorni pianificati sul calendario?');
+        if (!ok) return;
+        state.selectedDates = [];
+        rangeStartISO = null;
+        saveState();
+        renderAll();
+        notify('Giorni pianificati rimossi', 'info');
+      });
+
+      // Azzera tutto
+      document.getElementById('btn-reset').addEventListener('click', async () => {
+        const ok = await askConfirm('Azzera tutto', 'Vuoi ripristinare i valori iniziali e cancellare le ferie pianificate?');
+        if (!ok) return;
+        const currentTheme = state.theme;
+        state = getDefaultState();
+        state.theme = currentTheme;
+        rangeStartISO = null;
+        saveState();
+        renderAll();
+        notify('App ripristinata', 'info');
+      });
+
+      // Export JSON
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ferieflow-${toISO(new Date())}.json`;
+        a.click();
+        notify('Backup esportato', 'success');
+      });
+
+      // Import JSON
+      document.getElementById('input-import').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error();
+            const def = getDefaultState();
+
+            // Supporta sia backup nuovi in ore che eventuali backup precedenti in giorni
+            const totalHours = typeof parsed.totalHours === 'number'
+              ? Math.max(0, parsed.totalHours)
+              : typeof parsed.totalDays === 'number'
+                ? Math.max(0, parsed.totalDays * HOURS_PER_DAY)
+                : def.totalHours;
+
+            const monthlyAccrualHours = typeof parsed.monthlyAccrualHours === 'number'
+              ? Math.max(0, parsed.monthlyAccrualHours)
+              : typeof parsed.monthlyAccrual === 'number'
+                ? Math.max(0, parsed.monthlyAccrual * HOURS_PER_DAY)
+                : def.monthlyAccrualHours;
+
+            state = {
+              theme: parsed.theme === 'light' ? 'light' : 'dark',
+              totalHours,
+              monthlyAccrualHours,
+              planUntil: typeof parsed.planUntil === 'string' && /^\d{4}-\d{2}$/.test(parsed.planUntil) ? parsed.planUntil : def.planUntil,
+              viewMode: parsed.viewMode === 'single' ? 'single' : 'extended',
+              selectedDates: sanitizeDatesArray(parsed.selectedDates)
+            };
+            document.documentElement.classList.toggle('dark', state.theme === 'dark');
+            saveState();
+            renderAll();
+            notify('Backup importato', 'success');
+          } catch {
+            notify('File non valido', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Salvataggio garantito anche prima della chiusura/cambio scheda su mobile
+      window.addEventListener('pagehide', saveState);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveState();
+      });
+    }
+
+    // Avvio
+    window.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      initPWA();
+      bindEvents();
+      renderAll();
+      saveState(); // Verifica immediata scrittura localStorage all'avvio
+    });
+  </script>
+</body>
+</html>
