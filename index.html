@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FerieFlow — Pianifica le tue Ferie</title>
+  <title>FerieFlow</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -58,19 +58,19 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-8">
+<body class="bg-slate-200/70 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-8">
 
   <!-- Toast notifiche -->
   <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col items-center sm:items-end gap-2 sm:max-w-xs pointer-events-none"></div>
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
 
-    <!-- HEADER COMPATTO -->
+<!-- HEADER COMPATTO -->
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <svg class="w-6 h-6" viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="currentColor" d="M24.5 9.5a1.8 1.8 0 0 0-2.5 0l-4.2 4.2-8.3-2.3-1.6 1.6 6.8 3.8-3.5 3.5-2.6-.4-1.2 1.2 3.4 1.5 1.5 3.4 1.2-1.2-.4-2.6 3.5-3.5 3.8 6.8 1.6-1.6-2.3-8.3 4.2-4.2a1.8 1.8 0 0 0 0-2.5z" />
           </svg>
         </div>
         <div class="min-w-0">
@@ -81,7 +81,9 @@
               <span id="save-status-text">Salvato in locale</span>
             </span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">1 giorno = 8 ore • Tocca i giorni sul calendario</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            1 giorno = 8 ore • Il totale ore è inteso al <span id="total-hours-as-of" class="font-semibold text-slate-700 dark:text-slate-200"></span>
+          </p>
         </div>
       </div>
 
@@ -115,14 +117,35 @@
       </div>
     </header>
 
-    <!-- BARRA PARAMETRI ESSENZIALI + CONTATORI -->
+    <!-- BARRA PARAMETRI ESSENZIALI + CONTATORI + PERIODI PIANIFICATI -->
     <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
       <!-- 4 Input Primari (Ore + Mese target) -->
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:gap-4">
         <div>
           <div class="flex items-center justify-between gap-1 mb-1">
+            <label for="input-plan-from" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Pianifica da
+            </label>
+          </div>
+          <input id="input-plan-from" type="month"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <label for="input-plan-until" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Pianifica fino a
+            </label>
+            <span id="hint-months-count" class="text-[11px] font-medium text-slate-400">0 mesi</span>
+          </div>
+          <input id="input-plan-until" type="month"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
             <label for="input-total-hours" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Totale ferie (ore)
+              Totale ferie al <span id="total-hours-as-of"></span>
             </label>
             <span id="hint-total-days" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">= 0 gg</span>
           </div>
@@ -145,28 +168,6 @@
               class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400 pointer-events-none">ore/mese</span>
           </div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <label for="input-plan-from" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Pianifica da
-            </label>
-            <span id="hint-months-count" class="text-[11px] font-medium text-slate-400">0 mesi</span>
-          </div>
-          <input id="input-plan-from" type="month"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <label for="input-plan-until" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Pianifica fino a
-            </label>
-            <span id="hint-months-count" class="text-[11px] font-medium text-slate-400">0 mesi</span>
-          </div>
-          <input id="input-plan-until" type="month"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
       </div>
 
@@ -196,6 +197,19 @@
           <div id="stat-remaining-sub" class="text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-right sm:text-left">0 ore ancora libere</div>
         </div>
       </div>
+
+      <!-- RIEPILOGO COMPATTO PERIODI PIANIFICATI -->
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-start sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <h2 class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 shrink-0">Periodi pianificati: </h2>
+            <div id="periods-list" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <button id="btn-clear-days" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition shrink-0">
+            Rimuovi tutti
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- CONTROLLI CALENDARIO: SWITCH VISTA + MODALITÀ CLICK + LEGENDA -->
@@ -222,10 +236,10 @@
       </div>
 
       <!-- Legenda compatta -->
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie (8h)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo (0h)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend (0h)</span>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend</span>
       </div>
     </section>
 
@@ -239,18 +253,6 @@
 
     <!-- CONTENITORE CALENDARIO (VISTA ESTESA O SINGOLO MESE) -->
     <main id="calendar-container" class="no-select"></main>
-
-    <!-- RIEPILOGO COMPATTO PERIODI PIANIFICATI -->
-    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <h2 class="text-sm sm:text-base font-bold">Periodi pianificati</h2>
-        <button id="btn-clear-days" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition">
-          Rimuovi tutti
-        </button>
-      </div>
-      <div id="periods-list" class="flex flex-wrap gap-2"></div>
-    </section>
-
   </div>
 
   <!-- MODALE CONFERMA (Ottimizzata anche per mobile) -->
@@ -457,6 +459,7 @@
             theme: legacy.theme === 'light' ? 'light' : 'dark',
             totalHours: typeof legacy.totalDays === 'number' ? Math.max(0, legacy.totalDays * HOURS_PER_DAY) : def.totalHours,
             monthlyAccrualHours: typeof legacy.monthlyAccrual === 'number' ? Math.max(0, legacy.monthlyAccrual * HOURS_PER_DAY) : def.monthlyAccrualHours,
+            planFrom: typeof legacy.planFrom === 'string' && /^\d{4}-\d{2}$/.test(legacy.planFrom) ? legacy.planFrom : def.planFrom,
             planUntil: typeof legacy.planUntil === 'string' && /^\d{4}-\d{2}$/.test(legacy.planUntil) ? legacy.planUntil : def.planUntil,
             viewMode: legacy.viewMode === 'single' ? 'single' : 'extended',
             selectedDates: sanitizeDatesArray(legacy.selectedDates)
@@ -497,7 +500,7 @@
     function computeStats() {
       const months = getMonthsRange();
       // Mesi futuri successivi al mese corrente fino alla data "Pianifica fino a"
-      const extraMonths = Math.max(0, months.length - 1);
+      const extraMonths = months.length;
 
       const baseHours = Math.max(0, Number(state.totalHours) || 0);
       const monthlyHours = Math.max(0, Number(state.monthlyAccrualHours) || 0);
@@ -509,9 +512,11 @@
       const availableDays = availableHours / HOURS_PER_DAY;
 
       // Filtra eventuali date oltre l'orizzonte o festivi/weekend
+      const minMonthStr = state.planFrom || getDefaultPlanFrom();
       const maxMonthStr = state.planUntil || getDefaultPlanUntil();
       const validDates = state.selectedDates.filter((iso) => {
-        if (iso.slice(0, 7) > maxMonthStr) return false;
+        const ym = iso.slice(0, 7);
+        if (ym < minMonthStr || ym > maxMonthStr) return false;
         return !isNonWorkingDay(fromISO(iso));
       });
 
@@ -541,6 +546,31 @@
 
     function groupDatesIntoPeriods(sortedDates) {
       if (sortedDates.length === 0) return [];
+
+      function expandPeriod(startISO, endISO, count) {
+        // Espande all'indietro includendo weekend/festivi adiacenti
+        const startCursor = fromISO(startISO);
+        startCursor.setDate(startCursor.getDate() - 1);
+        while (isNonWorkingDay(startCursor)) {
+          startCursor.setDate(startCursor.getDate() - 1);
+        }
+        startCursor.setDate(startCursor.getDate() + 1);
+
+        // Espande in avanti includendo weekend/festivi adiacenti
+        const endCursor = fromISO(endISO);
+        endCursor.setDate(endCursor.getDate() + 1);
+        while (isNonWorkingDay(endCursor)) {
+          endCursor.setDate(endCursor.getDate() + 1);
+        }
+        endCursor.setDate(endCursor.getDate() - 1);
+
+        return {
+          start: toISO(startCursor),
+          end: toISO(endCursor),
+          count
+        };
+      }
+
       const periods = [];
       let start = sortedDates[0];
       let prev = sortedDates[0];
@@ -563,13 +593,13 @@
           prev = curr;
           count++;
         } else {
-          periods.push({ start, end: prev, count });
+          periods.push(expandPeriod(start, prev, count));
           start = curr;
           prev = curr;
           count = 1;
         }
       }
-      periods.push({ start, end: prev, count });
+      periods.push(expandPeriod(start, prev, count));
       return periods;
     }
 
@@ -661,7 +691,7 @@
       document.getElementById('stat-available').textContent = `${formatNum(stats.availableDays)} gg`;
       document.getElementById('stat-available-sub').textContent =
         stats.accruedHours > 0
-          ? `${formatNum(stats.availableHours)} ore (${formatNum(stats.baseHours)}h + ${formatNum(stats.accruedHours)}h)`
+          ? `${formatNum(stats.availableHours)} ore (${formatNum(stats.baseHours)}h accumulate + ${formatNum(stats.accruedHours)}h da accumulare)`
           : `${formatNum(stats.availableHours)} ore totali`;
 
       // KPI 2: Pianificate (giorni + ore + periodi)
@@ -880,12 +910,34 @@
       }).join('');
     }
 
+    const inputPlanFrom = document.getElementById('input-plan-from');
+    function getPreviousMonthEndIT(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return '';
+      const [year, month] = ym.split('-').map(Number);
+      // Giorno 0 del mese selezionato = ultimo giorno del mese precedente
+      const prevEnd = new Date(year, month - 1, 0);
+      return prevEnd.toLocaleDateString('it-IT', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function syncTotalHoursCutoff() {
+      if (!inputPlanFrom) return;
+      const label = getPreviousMonthEndIT(inputPlanFrom.value);
+      document.querySelectorAll('[id="total-hours-as-of"]').forEach((el) => {
+        el.textContent = label;
+      });
+    }
+
     function renderAll(syncInputs = true) {
       renderStatsAndInputs(syncInputs);
       updateViewAndModeButtons();
       updateRangeBanner();
       renderCalendars();
       renderPeriodsList();
+      syncTotalHoursCutoff();
     }
 
     // --- NOTIFICHE & MODALE ---
@@ -934,13 +986,13 @@
     function initPWA() {
       try {
         const manifest = {
-          name: 'FerieFlow — Pianifica Ferie',
+          name: 'FerieFlow',
           short_name: 'FerieFlow',
           start_url: '.',
           display: 'standalone',
           background_color: '#0f172a',
           theme_color: '#4f46e5',
-          description: 'Pianifica le tue ferie con vista estesa e salvataggio locale.'
+          description: 'Pianifica le tue ferie e tieni traccia dei giorni disponibili in modo semplice e veloce.',
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const link = document.createElement('link');
@@ -1117,10 +1169,15 @@
                 ? Math.max(0, parsed.monthlyAccrual * HOURS_PER_DAY)
                 : def.monthlyAccrualHours;
 
+            const planFrom = typeof parsed.planFrom === 'string' && /^\d{4}-\d{2}$/.test(parsed.planFrom)
+              ? parsed.planFrom
+              : def.planFrom;
+
             state = {
               theme: parsed.theme === 'light' ? 'light' : 'dark',
               totalHours,
               monthlyAccrualHours,
+              planFrom,
               planUntil: typeof parsed.planUntil === 'string' && /^\d{4}-\d{2}$/.test(parsed.planUntil) ? parsed.planUntil : def.planUntil,
               viewMode: parsed.viewMode === 'single' ? 'single' : 'extended',
               selectedDates: sanitizeDatesArray(parsed.selectedDates)
@@ -1142,6 +1199,9 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') saveState();
       });
+
+      inputPlanFrom?.addEventListener('input', syncTotalHoursCutoff);
+      inputPlanFrom?.addEventListener('change', syncTotalHoursCutoff);
     }
 
     // Avvio
