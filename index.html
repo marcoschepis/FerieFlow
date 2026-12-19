@@ -253,7 +253,7 @@
       <div id="cycle-balance-card" class="hidden"></div>
       
       <!-- Legenda compatta -->
-      <div class="flex flex-col items-start gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend</span>
@@ -1136,13 +1136,13 @@
       }
 
       // Righe alte come i controlli (40px), affiancate se c'è spazio e impilate se stretto, senza testo tagliato
-      box.className = 'flex flex-wrap items-start gap-2 self-start md:self-auto max-w-full min-w-0';
+      box.className = 'flex flex-wrap items-start gap-2 w-full sm:w-auto self-start md:self-auto max-w-full min-w-0';
 
       const html = segments.map((seg) => {
         const meta = getRegimeMeta(seg.value);
         const sign = seg.value > 1e-9 ? '+' : seg.value < -1e-9 ? '-' : '';
         return `
-          <div class="max-w-full rounded-xl bg-slate-100 dark:bg-slate-800 px-3 min-h-[40px] py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div class="w-full sm:w-auto max-w-full rounded-xl bg-slate-100 dark:bg-slate-800 px-3 min-h-[40px] py-1.5 flex flex-wrap items-center justify-between sm:justify-start gap-x-3 gap-y-1">
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badge}">${meta.label}</span>
             <span class="text-xs font-bold tracking-tight ${meta.value}">${sign}${formatNum(Math.abs(seg.value), 1)} gg/anno</span>
             <span class="text-[11px] text-slate-500 dark:text-slate-400">${seg.caption}</span>
