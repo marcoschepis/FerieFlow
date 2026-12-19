@@ -16,7 +16,7 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath fill='white' d='M24.5 9.5a1.8 1.8 0 0 0-2.5 0l-4.2 4.2-8.3-2.3-1.6 1.6 6.8 3.8-3.5 3.5-2.6-.4-1.2 1.2 3.4 1.5 1.5 3.4 1.2-1.2-.4-2.6 3.5-3.5 3.8 6.8 1.6-1.6-2.3-8.3 4.2-4.2a1.8 1.8 0 0 0 0-2.5z'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Erect%7Bfill:%23eef2ff%7Dpath%7Bfill:%234f46e5%7D%40media (prefers-color-scheme:dark)%7Brect%7Bfill:%230f172a%7Dpath%7Bfill:%23818cf8%7D%7D%3C/style%3E%3Crect width='32' height='32' rx='8'/%3E%3Cpath d='M24.5 9.5a1.8 1.8 0 0 0-2.5 0l-4.2 4.2-8.3-2.3-1.6 1.6 6.8 3.8-3.5 3.5-2.6-.4-1.2 1.2 3.4 1.5 1.5 3.4 1.2-1.2-.4-2.6 3.5-3.5 3.8 6.8 1.6-1.6-2.3-8.3 4.2-4.2a1.8 1.8 0 0 0 0-2.5z'/%3E%3C/svg%3E"
   />
 
   <!-- Tailwind CSS -->
@@ -66,29 +66,29 @@
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
 
 <!-- HEADER COMPATTO -->
-    <header class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="flex flex-wrap items-center justify-center sm:justify-between gap-3">
+      <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
           <svg class="w-6 h-6" viewBox="0 0 32 32" aria-hidden="true">
             <path fill="currentColor" d="M24.5 9.5a1.8 1.8 0 0 0-2.5 0l-4.2 4.2-8.3-2.3-1.6 1.6 6.8 3.8-3.5 3.5-2.6-.4-1.2 1.2 3.4 1.5 1.5 3.4 1.2-1.2-.4-2.6 3.5-3.5 3.8 6.8 1.6-1.6-2.3-8.3 4.2-4.2a1.8 1.8 0 0 0 0-2.5z" />
           </svg>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
+        <div class="min-w-0 text-center sm:text-left">
+          <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">FerieFlow</h1>
             <span id="save-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 transition-all">
               <span id="save-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               <span id="save-status-text">Salvato in locale</span>
             </span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+          <p class="text-xs text-slate-500 dark:text-slate-400 sm:truncate">
             1 giorno = <span id="hours-per-day-label">8</span> ore • Il totale ore è inteso al <span id="total-hours-as-of" class="font-semibold text-slate-700 dark:text-slate-200"></span>
           </p>
         </div>
       </div>
 
       <!-- Azioni rapide -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full sm:w-auto">
         <button id="btn-install-pwa" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
           Installa App
         </button>
@@ -137,28 +137,28 @@
       <!-- 4 Input Primari (Ore + Mese target) -->
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:gap-4">
         <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
+          <div class="flex items-center justify-center sm:justify-between gap-2 sm:gap-1 mb-1">
             <label for="input-plan-from" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
               Pianifica da
             </label>
           </div>
           <input id="input-plan-from" type="month"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="text-center sm:text-left w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
         <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
+          <div class="flex items-center justify-center sm:justify-between gap-2 sm:gap-1 mb-1">
             <label for="input-plan-until" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
               Pianifica fino a
             </label>
             <span id="hint-months-count" class="text-[11px] font-medium text-slate-400">0 mesi</span>
           </div>
           <input id="input-plan-until" type="month"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="text-center sm:text-left w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
         <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
+          <div class="flex items-center justify-center sm:justify-between gap-2 sm:gap-1 mb-1">
             <label for="input-total-hours" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
               Totale ferie al <span id="total-hours-as-of"></span>
             </label>
@@ -166,13 +166,13 @@
           </div>
           <div class="relative">
             <input id="input-total-hours" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Es. 160"
-              class="w-full px-3.5 py-2.5 pr-12 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="text-center sm:text-left w-full px-3.5 py-2.5 pr-12 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400 pointer-events-none">ore</span>
           </div>
         </div>
 
         <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
+          <div class="flex items-center justify-center sm:justify-between gap-2 sm:gap-1 mb-1">
             <label for="input-monthly-accrual-hours" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
               Maturazione mensile
             </label>
@@ -180,7 +180,7 @@
           </div>
           <div class="relative">
             <input id="input-monthly-accrual-hours" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Es. 14.67"
-              class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="text-center sm:text-left w-full px-3.5 py-2.5 pr-16 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400 pointer-events-none">ore/mese</span>
           </div>
         </div>
@@ -188,37 +188,37 @@
 
       <!-- 3 Contatori KPI (Giorni principali + equivalente in Ore) -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 border border-slate-200/60 dark:border-slate-800 flex sm:block items-center justify-between">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 border border-slate-200/60 dark:border-slate-800 flex flex-col sm:block items-center text-center sm:text-left">
           <div>
             <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Disponibili totali</div>
             <div id="stat-available" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900 dark:text-white">0 gg</div>
           </div>
-          <div id="stat-available-sub" class="text-xs text-slate-500 dark:text-slate-400 sm:mt-0.5 text-right sm:text-left">0 ore totali</div>
+          <div id="stat-available-sub" class="text-xs text-slate-500 dark:text-slate-400 sm:mt-0.5 text-center sm:text-left">0 ore totali</div>
         </div>
 
-        <div class="rounded-xl bg-indigo-500/10 p-3.5 border border-indigo-500/20 flex sm:block items-center justify-between">
+        <div class="rounded-xl bg-indigo-500/10 p-3.5 border border-indigo-500/20 flex flex-col sm:block items-center text-center sm:text-left">
           <div>
             <div class="text-xs font-medium text-indigo-600 dark:text-indigo-400">Pianificate</div>
             <div id="stat-planned" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-indigo-600 dark:text-indigo-400">0 gg</div>
           </div>
-          <div id="stat-planned-sub" class="text-xs text-indigo-600/80 dark:text-indigo-300/80 sm:mt-0.5 text-right sm:text-left">0 ore • 0 periodi</div>
+          <div id="stat-planned-sub" class="text-xs text-indigo-600/80 dark:text-indigo-300/80 sm:mt-0.5 text-center sm:text-left">0 ore • 0 periodi</div>
         </div>
 
-        <div id="stat-remaining-card" class="rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex sm:block items-center justify-between">
+        <div id="stat-remaining-card" class="rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex flex-col sm:block items-center text-center sm:text-left">
           <div>
             <div id="stat-remaining-label" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">Rimanenti</div>
             <div id="stat-remaining" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400">0 gg</div>
           </div>
-          <div id="stat-remaining-sub" class="text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-right sm:text-left">0 ore ancora libere</div>
+          <div id="stat-remaining-sub" class="text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-center sm:text-left">0 ore ancora libere</div>
         </div>
       </div>
 
       <!-- RIEPILOGO COMPATTO PERIODI PIANIFICATI -->
       <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
-        <div class="flex items-start sm:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-center sm:text-left">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 min-w-0">
             <h2 class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 shrink-0">Periodi pianificati: </h2>
-            <div id="periods-list" class="flex flex-wrap items-center gap-1.5"></div>
+            <div id="periods-list" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5"></div>
           </div>
           <button id="btn-clear-days" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition shrink-0">
             Rimuovi tutti
@@ -253,7 +253,7 @@
       <div id="cycle-balance-card" class="hidden"></div>
       
       <!-- Legenda compatta -->
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+      <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend</span>
@@ -261,7 +261,7 @@
     </section>
 
     <!-- BANNER SELEZIONE INTERVALLO IN CORSO -->
-    <div id="range-helper-banner" class="hidden rounded-xl bg-indigo-600 text-white px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 shadow-sm">
+    <div id="range-helper-banner" class="hidden rounded-xl bg-indigo-600 text-white px-4 py-3 text-xs sm:text-sm font-medium flex flex-col sm:flex-row text-center sm:text-left items-center justify-between gap-2 shadow-sm">
       <span id="range-helper-text">Seleziona la data di fine intervallo...</span>
       <button id="btn-cancel-range" type="button" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-semibold transition shrink-0">
         Annulla
@@ -275,8 +275,8 @@
   <!-- MODALE CONFERMA (Ottimizzata anche per mobile) -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <h3 id="confirm-title" class="text-base font-bold">Conferma</h3>
-      <p id="confirm-msg" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+      <h3 id="confirm-title" class="text-base font-bold text-center sm:text-left">Conferma</h3>
+      <p id="confirm-msg" class="text-xs sm:text-sm text-center sm:text-left text-slate-600 dark:text-slate-300"></p>
       <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
         <button id="confirm-cancel" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           Annulla
@@ -346,7 +346,7 @@
           <p>
             Inserisci il periodo di pianificazione, il saldo iniziale in <strong>ore</strong> (inteso alla fine del mese precedente a <em>Pianifica da</em>) e la maturazione mensile.
             Viene convertito tutto in giorni usando le ore giornaliere impostate (default <strong>8h</strong>, modificabile).</br>
-            Si consiglia di inserire come <em>Pianifica fino a</em> il mese che chiude l'anniversario di assunzione (ad esempio, se sei entrato a novembre, chiudi a ottobre) e di inserire almeno 12 mesi di pianificazione.
+            Si consiglia di inserire come <em>Pianifica fino a</em> il mese che chiude l'anniversario di assunzione (ad esempio, se sei entrato a novembre, chiudi a ottobre).
             Questo permette di calcolare delle statistiche più precise sul totale ferie maturate e disponibili.
           </p>
         </div>
@@ -831,16 +831,16 @@
       remEl.textContent = `${formatNum(stats.remainingDays)} gg`;
 
       if (stats.remainingHours < -0.01) {
-        remCard.className = 'rounded-xl bg-rose-500/10 p-3.5 border border-rose-500/30 transition-colors flex sm:block items-center justify-between';
+        remCard.className = 'rounded-xl bg-rose-500/10 p-3.5 border border-rose-500/30 transition-colors flex flex-col sm:block items-center text-center sm:text-left';
         remLabel.className = 'text-xs font-medium text-rose-600 dark:text-rose-400';
         remEl.className = 'text-xl sm:text-2xl font-extrabold mt-0.5 text-rose-600 dark:text-rose-400';
-        remSub.className = 'text-xs text-rose-600/80 dark:text-rose-300/80 sm:mt-0.5 text-right sm:text-left';
+        remSub.className = 'text-xs text-rose-600/80 dark:text-rose-300/80 sm:mt-0.5 text-center sm:text-left';
         remSub.textContent = `Sforati di ${formatNum(Math.abs(stats.remainingDays))} gg (${formatNum(Math.abs(stats.remainingHours))} ore)`;
       } else {
-        remCard.className = 'rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex sm:block items-center justify-between';
+        remCard.className = 'rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex flex-col sm:block items-center text-center sm:text-left';
         remLabel.className = 'text-xs font-medium text-emerald-600 dark:text-emerald-400';
         remEl.className = 'text-xl sm:text-2xl font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400';
-        remSub.className = 'text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-right sm:text-left';
+        remSub.className = 'text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-center sm:text-left';
         remSub.textContent = Math.abs(stats.remainingHours) < 0.01
           ? '0 ore • Tutte pianificate'
           : `${formatNum(stats.remainingHours)} ore ancora libere`;
@@ -948,7 +948,7 @@
           </div>
         `
         : `
-          <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center justify-center sm:justify-between gap-3 sm:gap-2 mb-2.5">
             <h3 class="text-sm font-bold capitalize">${title}</h3>
             ${monthPlannedCount > 0
               ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${monthPlannedCount} gg</span>`
@@ -1014,7 +1014,7 @@
       const periods = groupDatesIntoPeriods(stats.validDates);
 
       if (periods.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 dark:text-slate-500">Nessun giorno selezionato. Tocca i giorni lavorativi del calendario per iniziare.</p>`;
+        container.innerHTML = `<p class="text-xs text-center sm:text-left text-slate-400 dark:text-slate-500">Nessun giorno selezionato. Tocca i giorni lavorativi del calendario per iniziare.</p>`;
         return;
       }
 
@@ -1142,7 +1142,7 @@
         const meta = getRegimeMeta(seg.value);
         const sign = seg.value > 1e-9 ? '+' : seg.value < -1e-9 ? '-' : '';
         return `
-          <div class="w-full sm:w-auto max-w-full rounded-xl bg-slate-100 dark:bg-slate-800 px-3 min-h-[40px] py-1.5 flex flex-wrap items-center justify-between sm:justify-start gap-x-3 gap-y-1">
+          <div class="w-full sm:w-auto max-w-full rounded-xl bg-slate-100 dark:bg-slate-800 px-3 min-h-[40px] py-1.5 flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badge}">${meta.label}</span>
             <span class="text-xs font-bold tracking-tight ${meta.value}">${sign}${formatNum(Math.abs(seg.value), 1)} gg/anno</span>
             <span class="text-[11px] text-slate-500 dark:text-slate-400">${seg.caption}</span>
@@ -1203,23 +1203,102 @@
       });
     }
 
-    // --- PWA MANIFEST DINAMICO ---
-    function initPWA() {
+    // --- PWA MANIFEST DINAMICO + ICONE ADATTATE AL TEMA DEL TELEFONO ---
+    const PWA_ICON_PATH = 'M24.5 9.5a1.8 1.8 0 0 0-2.5 0l-4.2 4.2-8.3-2.3-1.6 1.6 6.8 3.8-3.5 3.5-2.6-.4-1.2 1.2 3.4 1.5 1.5 3.4 1.2-1.2-.4-2.6 3.5-3.5 3.8 6.8 1.6-1.6-2.3-8.3 4.2-4.2a1.8 1.8 0 0 0 0-2.5z';
+    const PWA_PALETTES = {
+      light: { bg: '#eef2ff', fg: '#4f46e5', pageBg: '#e2e8f0' },
+      dark:  { bg: '#0f172a', fg: '#818cf8', pageBg: '#0f172a' }
+    };
+    let pwaManifestUrl = null;
+
+    // kind: 'any' (quadrato arrotondato), 'maskable' (a tutta area, il sistema applica la maschera), 'mono' (sagoma per le icone tematiche di Android)
+    function buildPwaIconSvg(kind, pal, size) {
+      const scale = kind === 'any' ? 1.2 : 1.0;
+      const glyph = `<path transform="translate(16 16) scale(${scale}) translate(-15.95 -17.75)" d="${PWA_ICON_PATH}" fill="${kind === 'mono' ? '#000' : pal.fg}"/>`;
+      const bg = kind === 'any'
+        ? `<rect width="32" height="32" rx="8" fill="${pal.bg}"/>`
+        : kind === 'maskable'
+          ? `<rect width="32" height="32" fill="${pal.bg}"/>`
+          : '';
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32">${bg}${glyph}</svg>`;
+    }
+
+    function svgToPngDataUrl(svg, size) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            canvas.getContext('2d').drawImage(img, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/png'));
+          } catch {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+    }
+
+    async function applyPwaTheme() {
       try {
+        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const pal = isDark ? PWA_PALETTES.dark : PWA_PALETTES.light;
+        const make = (kind, size) => svgToPngDataUrl(buildPwaIconSvg(kind, pal, size), size);
+        const [any192, any512, mask192, mask512, mono512, touch180] = await Promise.all([
+          make('any', 192), make('any', 512),
+          make('maskable', 192), make('maskable', 512),
+          make('mono', 512), make('maskable', 180)
+        ]);
+
+        const icons = [
+          [any192, '192x192', 'any'], [any512, '512x512', 'any'],
+          [mask192, '192x192', 'maskable'], [mask512, '512x512', 'maskable'],
+          [mono512, '512x512', 'monochrome']
+        ].filter(([src]) => src).map(([src, sizes, purpose]) => ({ src, sizes, type: 'image/png', purpose }));
+
         const manifest = {
           name: 'FerieFlow',
           short_name: 'FerieFlow',
           start_url: '.',
           display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#4f46e5',
+          background_color: pal.pageBg,
+          theme_color: pal.pageBg,
           description: 'Pianifica le tue ferie e tieni traccia dei giorni disponibili in modo semplice e veloce.',
+          icons
         };
+
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
+        const previousUrl = pwaManifestUrl;
+        pwaManifestUrl = URL.createObjectURL(blob);
+        link.href = pwaManifestUrl;
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+
+        // Icona per "Aggiungi a Home" su iOS
+        if (touch180) {
+          let touch = document.querySelector('link[rel="apple-touch-icon"]');
+          if (!touch) {
+            touch = document.createElement('link');
+            touch.rel = 'apple-touch-icon';
+            document.head.appendChild(touch);
+          }
+          touch.href = touch180;
+        }
+      } catch {}
+    }
+
+    function initPWA() {
+      applyPwaTheme();
+      try {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPwaTheme);
       } catch {}
     }
 
