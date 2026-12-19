@@ -250,10 +250,10 @@
         </div>
       </div>
 
-      <div id="cycle-balance-card" class="rounded-lg bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 py-2"></div>
+      <div id="cycle-balance-card" class="hidden"></div>
       
       <!-- Legenda compatta -->
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+      <div class="flex flex-col items-start gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend</span>
@@ -346,7 +346,7 @@
           <p>
             Inserisci il periodo di pianificazione, il saldo iniziale in <strong>ore</strong> (inteso alla fine del mese precedente a <em>Pianifica da</em>) e la maturazione mensile.
             Viene convertito tutto in giorni usando le ore giornaliere impostate (default <strong>8h</strong>, modificabile).</br>
-            Si consiglia di inserire come <em>Pianifica fino a</em> il mese che chiude l'anniversario di assunzione (ad esempio, se sei entrato a novembre, chiudi a ottobre).
+            Si consiglia di inserire come <em>Pianifica fino a</em> il mese che chiude l'anniversario di assunzione (ad esempio, se sei entrato a novembre, chiudi a ottobre) e di inserire almeno 12 mesi di pianificazione.
             Questo permette di calcolare delle statistiche più precise sul totale ferie maturate e disponibili.
           </p>
         </div>
@@ -1056,65 +1056,100 @@
       });
     }
 
+    // Media sugli ultimi 12 mesi della finestra "Pianifica da" - "Pianifica fino a" (serve almeno 12 mesi):
+    // (maturato - ferie in quei 12 mesi), cioè i 12 mesi che finiscono con "Pianifica fino a".
+    function computeWindowTrend() {
+      const fromYM = state.planFrom || getDefaultPlanFrom();
+      const untilYM = state.planUntil || getDefaultPlanUntil();
+      const fromIdx = ymToIndex(fromYM);
+      const untilIdx = ymToIndex(untilYM);
+      if (fromIdx === null || untilIdx === null) return null;
+      if (untilIdx - fromIdx + 1 < 12) return null;
+
+      const startIdx = untilIdx - 11;
+      const startYM = `${Math.floor(startIdx / 12)}-${String((startIdx % 12) + 1).padStart(2, '0')}`;
+
+      const takenDays = state.selectedDates.filter((iso) => {
+        const ym = iso.slice(0, 7);
+        return ym >= startYM && ym <= untilYM && !isNonWorkingDay(fromISO(iso));
+      }).length;
+
+      const hoursPerDay = getHoursPerDay();
+      const accruedHours = 12 * Math.max(0, Number(state.monthlyAccrualHours) || 0);
+      return { annualDays: (accruedHours - takenDays * hoursPerDay) / hoursPerDay };
+    }
+
+    function getRegimeMeta(value) {
+      const regime = value > 1e-9 ? 'gaining' : value < -1e-9 ? 'losing' : 'even';
+      return {
+        gaining: {
+          label: 'In accumulo',
+          badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+          value: 'text-emerald-600 dark:text-emerald-400',
+          accent: 'border-emerald-500/20 dark:border-emerald-500/25'
+        },
+        even: {
+          label: 'In pareggio',
+          badge: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
+          value: 'text-slate-700 dark:text-slate-200',
+          accent: 'border-slate-200 dark:border-slate-700'
+        },
+        losing: {
+          label: 'In erosione',
+          badge: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+          value: 'text-rose-600 dark:text-rose-400',
+          accent: 'border-rose-500/25 dark:border-rose-500/30'
+        }
+      }[regime];
+    }
+
     function renderCycleBalance(stats) {
-      const monthsCount = Number(stats?.cycleBalance) || 0;
       const box = document.getElementById('cycle-balance-card');
       if (!box) return;
 
-      // Nascondi la box se non è un multiplo positivo di 12 mesi
-      if (monthsCount <= 0 || monthsCount % 12 !== 0) {
+      const segments = [];
+
+      // Metrica 1: ciclo annuale (solo se i mesi dall'assunzione sono un multiplo positivo di 12)
+      const monthsCount = Number(stats?.cycleBalance) || 0;
+      if (monthsCount > 0 && monthsCount % 12 === 0) {
+        const years = monthsCount / 12;
+        const value = stats?.remainingHours / getHoursPerDay() / years;
+        segments.push({
+          value,
+          caption: `dopo ${years} ${years === 1 ? 'anno' : 'anni'}`
+        });
+      }
+
+      // Metrica 2: media sulla finestra di pianificazione (almeno 12 mesi)
+      const trend = computeWindowTrend();
+      if (trend) {
+        segments.push({
+          value: trend.annualDays,
+          caption: 'ultimi 12 mesi'
+        });
+      }
+
+      if (segments.length === 0) {
         box.classList.add('hidden');
         box.innerHTML = '';
         return;
       }
 
-      const years = monthsCount / 12;
-      const hoursPerDay = getHoursPerDay();
-      const annualDeltaDays = stats?.remainingHours / hoursPerDay / years;
+      // Righe alte come i controlli (40px), affiancate se c'è spazio e impilate se stretto, senza testo tagliato
+      box.className = 'flex flex-wrap items-start gap-2 self-start md:self-auto max-w-full min-w-0';
 
-      const regime = annualDeltaDays > 1e-9 ? 'gaining' : annualDeltaDays < -1e-9 ? 'losing' : 'even';
-      const regimeMeta = {
-        gaining: {
-          label: 'In accumulo',
-          badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-          valueClass: 'text-emerald-600 dark:text-emerald-400',
-          cardAccent: 'border-emerald-500/20 dark:border-emerald-500/25',
-        },
-        even: {
-          label: 'In pareggio',
-          badgeClass: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
-          valueClass: 'text-slate-700 dark:text-slate-200',
-          cardAccent: 'border-slate-200 dark:border-slate-700',
-        },
-        losing: {
-          label: 'In erosione',
-          badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
-          valueClass: 'text-rose-600 dark:text-rose-400',
-          cardAccent: 'border-rose-500/25 dark:border-rose-500/30',
-        },
-      }[regime];
+      const html = segments.map((seg) => {
+        const meta = getRegimeMeta(seg.value);
+        const sign = seg.value > 1e-9 ? '+' : seg.value < -1e-9 ? '-' : '';
+        return `
+          <div class="max-w-full rounded-xl bg-slate-100 dark:bg-slate-800 px-3 min-h-[40px] py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badge}">${meta.label}</span>
+            <span class="text-xs font-bold tracking-tight ${meta.value}">${sign}${formatNum(Math.abs(seg.value), 1)} gg/anno</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">${seg.caption}</span>
+          </div>`;
+      }).join('');
 
-      const sign = annualDeltaDays > 0 ? '+' : annualDeltaDays < 0 ? '-' : '';
-      const annualText = `${sign}${formatNum(Math.abs(annualDeltaDays), 1)} gg`;
-      const cycleSign = annualDeltaDays > 0 ? '+' : annualDeltaDays < 0 ? '-' : '';
-      const cycleLabel = `dopo ${years} ${years === 1 ? 'anno' : 'anni'}`;
-
-      box.className = `rounded-lg bg-slate-50/90 dark:bg-slate-800/60 border ${regimeMeta.cardAccent} px-3 py-2 transition-colors`;
-      box.classList.remove('hidden');
-
-      box.innerHTML = `
-        <div class="flex flex-nowrap items-center justify-between gap-2.5 whitespace-nowrap overflow-x-auto">
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${regimeMeta.badgeClass}">
-            ${regimeMeta.label}
-          </span>
-          <span class="text-xs sm:text-sm font-bold tracking-tight shrink-0 ${regimeMeta.valueClass}">
-            ${annualText} / anno
-          </span>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
-            ${cycleLabel}
-          </span>
-        </div>
-      `;
+      box.innerHTML = html;
     }
 
     function renderAll(syncInputs = true) {
