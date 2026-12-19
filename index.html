@@ -250,8 +250,8 @@
         </div>
       </div>
 
-      <div id="cycle-balance-card" class="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"></div>
-
+      <div id="cycle-balance-card" class="rounded-lg bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 py-2"></div>
+      
       <!-- Legenda compatta -->
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie</span>
@@ -1099,7 +1099,7 @@
       const cycleSign = annualDeltaDays > 0 ? '+' : annualDeltaDays < 0 ? '-' : '';
       const cycleLabel = `dopo ${years} ${years === 1 ? 'anno' : 'anni'}`;
 
-      box.className = `mt-2 rounded-lg bg-slate-50/90 dark:bg-slate-800/60 border ${regimeMeta.cardAccent} px-3 py-2 transition-colors`;
+      box.className = `rounded-lg bg-slate-50/90 dark:bg-slate-800/60 border ${regimeMeta.cardAccent} px-3 py-2 transition-colors`;
       box.classList.remove('hidden');
 
       box.innerHTML = `
