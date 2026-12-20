@@ -65,6 +65,7 @@
     .no-select {
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
   </style>
 </head>
@@ -264,6 +265,7 @@
       <!-- Legenda compatta -->
       <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500/25 border border-indigo-500/60"></span> Ore parziali</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend</span>
       </div>
@@ -291,6 +293,43 @@
           Annulla
         </button>
         <button id="confirm-ok" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+          Conferma
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale ore del giorno (click prolungato sul calendario) -->
+  <div id="hours-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="text-center sm:text-left">
+        <h3 class="text-base font-bold">Ore di ferie nel giorno</h3>
+        <p id="hours-subtitle" class="text-xs text-slate-500 dark:text-slate-400 capitalize"></p>
+      </div>
+
+      <div id="hours-chips" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5"></div>
+
+      <div class="flex items-center justify-center gap-2">
+        <button id="hours-minus" type="button" aria-label="Meno ore"
+          class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold transition">&minus;</button>
+        <div class="flex items-center gap-2">
+          <input id="hours-input" type="number" inputmode="decimal" step="0.5" min="0.5"
+            class="w-20 text-center text-lg font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <span class="text-xs text-slate-500 dark:text-slate-400">ore</span>
+        </div>
+        <button id="hours-plus" type="button" aria-label="Più ore"
+          class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-lg font-bold transition">+</button>
+      </div>
+      <p id="hours-preview" class="text-xs text-center text-slate-500 dark:text-slate-400"></p>
+
+      <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
+        <button id="hours-remove" type="button" class="hidden col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition">
+          Rimuovi giorno
+        </button>
+        <button id="hours-cancel" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Annulla
+        </button>
+        <button id="hours-ok" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
           Conferma
         </button>
       </div>
@@ -366,6 +405,7 @@
             <li><strong>Vista Estesa / Singolo Mese:</strong> passa da panoramica multi-mese a navigazione mensile.</li>
             <li><strong>Click singolo:</strong> aggiunge o rimuove un giorno lavorativo.</li>
             <li><strong>Intervallo Da → A:</strong> tocca inizio e fine per riempire tutti i giorni lavorativi intermedi.</li>
+            <li><strong>Click prolungato:</strong> tieni premuto su un giorno lavorativo per scegliere quante ore usare (ad esempio un permesso di 2h o mezza giornata). Il giorno appare in azzurro chiaro con le ore indicate e scala solo quelle ore dal saldo. Per tornare alla giornata intera scegli <em>Intera</em>, oppure rimuovi il giorno dalla stessa finestra.</li>
           </ul>
         </div>
 
@@ -373,7 +413,7 @@
           <h4 class="font-bold text-slate-900 dark:text-white">3. Festivi italiani e periodi</h4>
           <p>
             Weekend e festivi nazionali non scalano ferie.
-            In <em>Periodi pianificati</em> i giorni contigui vengono raggruppati ed espansi includendo weekend e festivi adiacenti, mentre il conteggio resta sui giorni di ferie effettivi.
+            In <em>Periodi pianificati</em> i giorni contigui vengono raggruppati ed espansi includendo weekend e festivi adiacenti, mentre il conteggio resta sui giorni di ferie effettivi: un giorno con ore parziali conta in proporzione (ad esempio 4h su 8h = 0,5 gg).
           </p>
         </div>
 
@@ -382,7 +422,7 @@
           <ul class="list-disc pl-4 space-y-1">
             <li><strong>Impostazioni (ingranaggio):</strong> modifica le ore per giorno lavorativo.</li>
             <li><strong>Salvataggio locale:</strong> i dati restano nel browser; in caso di errore usa Esporta.</li>
-            <li><strong>Esporta / Importa:</strong> backup completo. Usa Importa per ripristinare i dati.</li>
+            <li><strong>Esporta / Importa:</strong> backup completo, comprese le ore parziali dei singoli giorni. Usa Importa per ripristinare i dati.</li>
           </ul>
         </div>
       </div>
@@ -449,13 +489,21 @@
         planUntil: getDefaultPlanUntil(),
         hireMonth: '',
         viewMode: 'extended',       // 'extended' | 'single'
-        selectedDates: []           // array ordinato di stringhe 'YYYY-MM-DD'
+        selectedDates: [],          // array ordinato di stringhe 'YYYY-MM-DD'
+        dayHours: {}                // ore usate nei giorni parziali: { 'YYYY-MM-DD': ore } (assente = giornata intera)
       };
     }
 
     function getHoursPerDay() {
       const val = Number(state?.hoursPerDay);
       return Number.isFinite(val) && val > 0 ? Math.min(24, Math.max(1, val)) : DEFAULT_HOURS_PER_DAY;
+    }
+
+    // Ore di ferie usate in un giorno: giornata intera se non c'è un valore parziale
+    function getDayHours(iso) {
+      const hpd = getHoursPerDay();
+      const v = Number(state?.dayHours?.[iso]);
+      return Number.isFinite(v) && v > 0 ? Math.min(v, hpd) : hpd;
     }
 
     let state = loadState();
@@ -570,6 +618,17 @@
       return [...new Set(arr.filter((d) => typeof d === 'string' && validIsoRegex.test(d)))].sort();
     }
 
+    function sanitizeDayHours(obj, dates) {
+      const out = {};
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+      const valid = new Set(dates);
+      for (const [iso, v] of Object.entries(obj)) {
+        const n = Number(v);
+        if (valid.has(iso) && Number.isFinite(n) && n > 0) out[iso] = Math.min(24, Math.round(n * 100) / 100);
+      }
+      return out;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -585,7 +644,8 @@
             planUntil: typeof parsed.planUntil === 'string' && /^\d{4}-\d{2}$/.test(parsed.planUntil) ? parsed.planUntil : def.planUntil,
             hireMonth: normalizeHireMonth(parsed.hireMonth),
             viewMode: parsed.viewMode === 'single' ? 'single' : 'extended',
-            selectedDates: sanitizeDatesArray(parsed.selectedDates)
+            selectedDates: sanitizeDatesArray(parsed.selectedDates),
+            dayHours: sanitizeDayHours(parsed.dayHours, sanitizeDatesArray(parsed.selectedDates))
           };
         }
 
@@ -641,8 +701,8 @@
         return !isNonWorkingDay(fromISO(iso));
       });
 
-      const plannedDays = validDates.length;
-      const plannedHours = plannedDays * getHoursPerDay();
+      const plannedHours = validDates.reduce((sum, iso) => sum + getDayHours(iso), 0);
+      const plannedDays = plannedHours / getHoursPerDay();
 
       const remainingDays = availableDays - plannedDays;
       const remainingHours = availableHours - plannedHours;
@@ -701,10 +761,11 @@
         };
       }
 
+      const dayWeight = (iso) => getDayHours(iso) / getHoursPerDay();
       const periods = [];
       let start = sortedDates[0];
       let prev = sortedDates[0];
-      let count = 1;
+      let count = dayWeight(sortedDates[0]);
 
       for (let i = 1; i < sortedDates.length; i++) {
         const curr = sortedDates[i];
@@ -721,12 +782,12 @@
 
         if (allNonWorkingBetween) {
           prev = curr;
-          count++;
+          count += dayWeight(curr);
         } else {
           periods.push(expandPeriod(start, prev, count));
           start = curr;
           prev = curr;
-          count = 1;
+          count = dayWeight(curr);
         }
       }
       periods.push(expandPeriod(start, prev, count));
@@ -782,6 +843,7 @@
       const idx = state.selectedDates.indexOf(iso);
       if (idx >= 0) {
         state.selectedDates.splice(idx, 1);
+        if (state.dayHours) delete state.dayHours[iso];
       } else {
         state.selectedDates.push(iso);
         state.selectedDates.sort();
@@ -792,6 +854,9 @@
 
     function removePeriod(startISO, endISO) {
       state.selectedDates = state.selectedDates.filter((d) => d < startISO || d > endISO);
+      Object.keys(state.dayHours || {}).forEach((k) => {
+        if (k >= startISO && k <= endISO) delete state.dayHours[k];
+      });
       saveState();
       renderAll();
       notify('Periodo rimosso', 'info');
@@ -914,7 +979,9 @@
         const isRangeAnchor = rangeStartISO === iso;
         const isToday = iso === todayISO;
 
-        if (isSelected) monthPlannedCount++;
+        const dayHoursValue = isSelected ? getDayHours(iso) : 0;
+        const isPartial = isSelected && dayHoursValue < getHoursPerDay() - 1e-9;
+        if (isSelected) monthPlannedCount += dayHoursValue / getHoursPerDay();
 
         let cls = 'bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 active:scale-95';
         if (holiday) {
@@ -924,7 +991,9 @@
         }
 
         if (isSelected) {
-          cls = 'bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95';
+          cls = isPartial
+            ? 'bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-800 dark:text-indigo-100 font-bold ring-1 ring-inset ring-indigo-500/60 active:scale-95'
+            : 'bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95';
         }
         if (isRangeAnchor) {
           cls = 'bg-amber-500 text-slate-950 font-bold ring-2 ring-amber-400 active:scale-95';
@@ -933,9 +1002,10 @@
         const todayRing = isToday && !isSelected ? 'ring-1 ring-indigo-500 font-bold' : '';
 
         cells.push(`
-          <button type="button" data-iso="${iso}" title="${holiday ? holiday : iso}"
+          <button type="button" data-iso="${iso}" title="${holiday ? holiday : isPartial ? `${iso} • ${formatNum(dayHoursValue)} ore` : iso}"
             class="${cellSizeCls} min-w-0 flex flex-col items-center justify-center transition ${cls} ${todayRing}">
             <span>${day}</span>
+            ${isPartial ? `<span class="text-[9px] leading-none font-semibold opacity-90">${formatNum(dayHoursValue)}h</span>` : ''}
             ${isSingleView && holiday ? `<span class="text-[9px] leading-none truncate max-w-full px-1 opacity-80">${holiday}</span>` : ''}
           </button>
         `);
@@ -949,7 +1019,7 @@
             </button>
             <div class="text-center">
               <div class="text-base sm:text-lg font-bold capitalize">${title}</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">${monthPlannedCount} ${monthPlannedCount === 1 ? 'giorno pianificato' : 'giorni pianificati'}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${formatNum(monthPlannedCount)} ${monthPlannedCount === 1 ? 'giorno pianificato' : 'giorni pianificati'}</div>
             </div>
             <button type="button" id="single-next" class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Mese successivo">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -960,7 +1030,7 @@
           <div class="flex items-center justify-center sm:justify-between gap-3 sm:gap-2 mb-2.5">
             <h3 class="text-sm font-bold capitalize">${title}</h3>
             ${monthPlannedCount > 0
-              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${monthPlannedCount} gg</span>`
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${formatNum(monthPlannedCount)} gg</span>`
               : `<span class="text-[11px] text-slate-400">0 gg</span>`
             }
           </div>
@@ -1034,7 +1104,7 @@
 
         return `
           <span class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-xs font-medium">
-            <span>${label} <strong>(${p.count} gg)</strong></span>
+            <span>${label} <strong>(${formatNum(p.count)} gg)</strong></span>
             <button type="button" data-del-start="${p.start}" data-del-end="${p.end}" aria-label="Rimuovi periodo"
               class="w-6 h-6 rounded-lg hover:bg-indigo-500/20 inline-flex items-center justify-center text-indigo-600 dark:text-indigo-300 text-sm font-bold">
               &times;
@@ -1078,14 +1148,14 @@
       const startIdx = untilIdx - 11;
       const startYM = `${Math.floor(startIdx / 12)}-${String((startIdx % 12) + 1).padStart(2, '0')}`;
 
-      const takenDays = state.selectedDates.filter((iso) => {
+      const takenHours = state.selectedDates.filter((iso) => {
         const ym = iso.slice(0, 7);
         return ym >= startYM && ym <= untilYM && !isNonWorkingDay(fromISO(iso));
-      }).length;
+      }).reduce((sum, iso) => sum + getDayHours(iso), 0);
 
       const hoursPerDay = getHoursPerDay();
       const accruedHours = 12 * Math.max(0, Number(state.monthlyAccrualHours) || 0);
-      return { annualDays: (accruedHours - takenDays * hoursPerDay) / hoursPerDay };
+      return { annualDays: (accruedHours - takenHours) / hoursPerDay };
     }
 
     function getRegimeMeta(value) {
@@ -1405,11 +1475,160 @@
         renderCalendars();
       });
 
-      // Click sui giorni del calendario (delegato)
-      document.getElementById('calendar-container').addEventListener('click', (e) => {
+      // Click sui giorni del calendario (delegato) + click prolungato per scegliere le ore del giorno
+      const LONG_PRESS_MS = 450;
+      const calendarEl = document.getElementById('calendar-container');
+      const hoursModal = document.getElementById('hours-modal');
+      const hoursInput = document.getElementById('hours-input');
+      const hoursChips = document.getElementById('hours-chips');
+      const hoursPreview = document.getElementById('hours-preview');
+      const hoursRemoveBtn = document.getElementById('hours-remove');
+      let longPressTimer = null;
+      let longPressOrigin = null;
+      let longPressFired = false;
+      let hoursIso = null;
+
+      function clampDayHours(value) {
+        const hpd = getHoursPerDay();
+        const n = Number(String(value).replace(',', '.'));
+        if (!Number.isFinite(n)) return hpd;
+        return Math.min(hpd, Math.max(0.5, Math.round(n * 2) / 2));
+      }
+
+      function refreshHoursModal() {
+        const hpd = getHoursPerDay();
+        const v = clampDayHours(hoursInput.value);
+        hoursPreview.textContent = v >= hpd - 1e-9
+          ? 'Giornata intera'
+          : `${formatNum(v)} ore = ${formatNum(v / hpd)} gg`;
+        hoursChips.querySelectorAll('button[data-h]').forEach((chip) => {
+          const active = Math.abs(Number(chip.dataset.h) - v) < 1e-9;
+          chip.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition ' + (active
+            ? 'bg-indigo-600 text-white'
+            : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700');
+        });
+      }
+
+      function openHoursModal(iso) {
+        const hpd = getHoursPerDay();
+        const isSelected = state.selectedDates.includes(iso);
+        hoursIso = iso;
+        document.getElementById('hours-subtitle').textContent =
+          fromISO(iso).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+
+        const choices = [...new Set([1, 2, 3, 4, hpd / 2, hpd])]
+          .filter((h) => h >= 0.5 && h <= hpd)
+          .sort((a, b) => a - b);
+        hoursChips.innerHTML = choices
+          .map((h) => `<button type="button" data-h="${h}">${h >= hpd ? 'Intera' : formatNum(h) + 'h'}</button>`)
+          .join('');
+
+        hoursInput.max = hpd;
+        hoursInput.value = isSelected ? getDayHours(iso) : hpd / 2;
+        hoursRemoveBtn.classList.toggle('hidden', !isSelected);
+        refreshHoursModal();
+        hoursModal.classList.remove('hidden');
+      }
+
+      function closeHoursModal() {
+        hoursModal.classList.add('hidden');
+        hoursIso = null;
+      }
+
+      function cancelLongPress() {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+
+      calendarEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         const btn = e.target.closest('button[data-iso]');
         if (!btn) return;
+        const iso = btn.dataset.iso;
+        if (isNonWorkingDay(fromISO(iso))) return;
+        longPressOrigin = { x: e.clientX, y: e.clientY };
+        longPressFired = false;
+        cancelLongPress();
+        longPressTimer = setTimeout(() => {
+          longPressTimer = null;
+          longPressFired = true;
+          try { navigator.vibrate && navigator.vibrate(15); } catch {}
+          openHoursModal(iso);
+        }, LONG_PRESS_MS);
+      });
+
+      calendarEl.addEventListener('pointermove', (e) => {
+        if (!longPressTimer || !longPressOrigin) return;
+        if (Math.hypot(e.clientX - longPressOrigin.x, e.clientY - longPressOrigin.y) > 10) cancelLongPress();
+      });
+
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => {
+        calendarEl.addEventListener(type, () => {
+          cancelLongPress();
+          // il click che segue un click prolungato va ignorato; poi il flag si azzera
+          if (longPressFired) setTimeout(() => { longPressFired = false; }, 400);
+        });
+      });
+
+      // Evita il menu contestuale del browser sui giorni
+      calendarEl.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('button[data-iso]')) e.preventDefault();
+      });
+
+      calendarEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-iso]');
+        if (!btn) return;
+        if (longPressFired) {
+          longPressFired = false;
+          return;
+        }
         handleDayClick(btn.dataset.iso);
+      });
+
+      hoursChips.addEventListener('click', (e) => {
+        const chip = e.target.closest('button[data-h]');
+        if (!chip) return;
+        hoursInput.value = chip.dataset.h;
+        refreshHoursModal();
+      });
+      hoursInput.addEventListener('input', refreshHoursModal);
+      document.getElementById('hours-minus').addEventListener('click', () => {
+        hoursInput.value = clampDayHours(clampDayHours(hoursInput.value) - 0.5);
+        refreshHoursModal();
+      });
+      document.getElementById('hours-plus').addEventListener('click', () => {
+        hoursInput.value = clampDayHours(clampDayHours(hoursInput.value) + 0.5);
+        refreshHoursModal();
+      });
+      document.getElementById('hours-cancel').addEventListener('click', closeHoursModal);
+
+      document.getElementById('hours-ok').addEventListener('click', () => {
+        if (!hoursIso) return;
+        const iso = hoursIso;
+        const hpd = getHoursPerDay();
+        const hours = clampDayHours(hoursInput.value);
+        if (!state.selectedDates.includes(iso)) {
+          state.selectedDates.push(iso);
+          state.selectedDates.sort();
+        }
+        if (!state.dayHours) state.dayHours = {};
+        if (hours >= hpd - 1e-9) delete state.dayHours[iso];
+        else state.dayHours[iso] = hours;
+        closeHoursModal();
+        saveState();
+        renderAll();
+        notify(`${formatShortDateIT(iso)}: ${hours >= hpd - 1e-9 ? 'giornata intera' : formatNum(hours) + ' ore'}`, 'success');
+      });
+
+      hoursRemoveBtn.addEventListener('click', () => {
+        if (!hoursIso) return;
+        const iso = hoursIso;
+        state.selectedDates = state.selectedDates.filter((d) => d !== iso);
+        if (state.dayHours) delete state.dayHours[iso];
+        closeHoursModal();
+        saveState();
+        renderAll();
+        notify(`${formatShortDateIT(iso)} rimosso`, 'info');
       });
 
       // Rimozione singolo periodo dal riepilogo
@@ -1425,6 +1644,7 @@
         const ok = await askConfirm('Rimuovi tutte le ferie', 'Vuoi cancellare tutti i giorni pianificati sul calendario?');
         if (!ok) return;
         state.selectedDates = [];
+        state.dayHours = {};
         rangeStartISO = null;
         saveState();
         renderAll();
@@ -1497,7 +1717,8 @@
               hireMonth,
               planUntil: typeof parsed.planUntil === 'string' && /^\d{4}-\d{2}$/.test(parsed.planUntil) ? parsed.planUntil : def.planUntil,
               viewMode: parsed.viewMode === 'single' ? 'single' : 'extended',
-              selectedDates: sanitizeDatesArray(parsed.selectedDates)
+              selectedDates: sanitizeDatesArray(parsed.selectedDates),
+              dayHours: sanitizeDayHours(parsed.dayHours, sanitizeDatesArray(parsed.selectedDates))
             };
             document.documentElement.classList.toggle('dark', state.theme === 'dark');
             saveState();
