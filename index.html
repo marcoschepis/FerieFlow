@@ -196,9 +196,9 @@
         </div>
       </div>
 
-      <!-- 3 Contatori KPI (Giorni principali + equivalente in Ore) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 border border-slate-200/60 dark:border-slate-800 flex flex-col sm:block items-center text-center sm:text-left">
+      <!-- Contatori KPI (giorni + ore) e metriche di ritmo -->
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 sm:gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div class="col-span-2 sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 border border-slate-200/60 dark:border-slate-800 flex flex-col sm:block items-center text-center sm:text-left">
           <div>
             <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Disponibili totali</div>
             <div id="stat-available" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900 dark:text-white">0 gg</div>
@@ -206,7 +206,7 @@
           <div id="stat-available-sub" class="text-xs text-slate-500 dark:text-slate-400 sm:mt-0.5 text-center sm:text-left">0 ore totali</div>
         </div>
 
-        <div class="rounded-xl bg-indigo-500/10 p-3.5 border border-indigo-500/20 flex flex-col sm:block items-center text-center sm:text-left">
+        <div class="col-span-1 sm:col-span-2 rounded-xl bg-indigo-500/10 p-3.5 border border-indigo-500/20 flex flex-col sm:block items-center text-center sm:text-left">
           <div>
             <div class="text-xs font-medium text-indigo-600 dark:text-indigo-400">Pianificate</div>
             <div id="stat-planned" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-indigo-600 dark:text-indigo-400">0 gg</div>
@@ -214,13 +214,16 @@
           <div id="stat-planned-sub" class="text-xs text-indigo-600/80 dark:text-indigo-300/80 sm:mt-0.5 text-center sm:text-left">0 ore • 0 periodi</div>
         </div>
 
-        <div id="stat-remaining-card" class="rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex flex-col sm:block items-center text-center sm:text-left">
+        <div id="stat-remaining-card" class="col-span-1 sm:col-span-2 rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex flex-col sm:block items-center text-center sm:text-left">
           <div>
             <div id="stat-remaining-label" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">Rimanenti</div>
             <div id="stat-remaining" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400">0 gg</div>
           </div>
           <div id="stat-remaining-sub" class="text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-center sm:text-left">0 ore ancora libere</div>
         </div>
+
+        <div id="metric-cycle-card" class="hidden"></div>
+        <div id="metric-trend-card" class="hidden"></div>
       </div>
 
       <!-- RIEPILOGO COMPATTO PERIODI PIANIFICATI -->
@@ -260,14 +263,12 @@
         </div>
       </div>
 
-      <div id="cycle-balance-card" class="hidden"></div>
-      
       <!-- Legenda compatta -->
-      <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500/25 border border-indigo-500/60"></span> Ore parziali</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend</span>
+      <div class="flex flex-wrap md:flex-nowrap md:shrink-0 items-center justify-center md:justify-start gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Ferie</span>
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500/25 border border-indigo-500/60"></span> Ore parziali</span>
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/50"></span> Festivo</span>
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span> Weekend</span>
       </div>
     </section>
 
@@ -905,13 +906,13 @@
       remEl.textContent = `${formatNum(stats.remainingDays)} gg`;
 
       if (stats.remainingHours < -0.01) {
-        remCard.className = 'rounded-xl bg-rose-500/10 p-3.5 border border-rose-500/30 transition-colors flex flex-col sm:block items-center text-center sm:text-left';
+        remCard.className = 'col-span-1 sm:col-span-2 rounded-xl bg-rose-500/10 p-3.5 border border-rose-500/30 transition-colors flex flex-col sm:block items-center text-center sm:text-left';
         remLabel.className = 'text-xs font-medium text-rose-600 dark:text-rose-400';
         remEl.className = 'text-xl sm:text-2xl font-extrabold mt-0.5 text-rose-600 dark:text-rose-400';
         remSub.className = 'text-xs text-rose-600/80 dark:text-rose-300/80 sm:mt-0.5 text-center sm:text-left';
         remSub.textContent = `Sforati di ${formatNum(Math.abs(stats.remainingDays))} gg (${formatNum(Math.abs(stats.remainingHours))} ore)`;
       } else {
-        remCard.className = 'rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex flex-col sm:block items-center text-center sm:text-left';
+        remCard.className = 'col-span-1 sm:col-span-2 rounded-xl bg-emerald-500/10 p-3.5 border border-emerald-500/20 transition-colors flex flex-col sm:block items-center text-center sm:text-left';
         remLabel.className = 'text-xs font-medium text-emerald-600 dark:text-emerald-400';
         remEl.className = 'text-xl sm:text-2xl font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400';
         remSub.className = 'text-xs text-emerald-600/80 dark:text-emerald-300/80 sm:mt-0.5 text-center sm:text-left';
@@ -1162,73 +1163,81 @@
       const regime = value > 1e-9 ? 'gaining' : value < -1e-9 ? 'losing' : 'even';
       return {
         gaining: {
-          label: 'In accumulo',
-          badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+          name: 'In accumulo',
+          card: 'bg-emerald-500/10 border-emerald-500/20',
+          label: 'text-emerald-600 dark:text-emerald-400',
           value: 'text-emerald-600 dark:text-emerald-400',
-          accent: 'border-emerald-500/20 dark:border-emerald-500/25'
+          sub: 'text-emerald-600/80 dark:text-emerald-300/80'
         },
         even: {
-          label: 'In pareggio',
-          badge: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
-          value: 'text-slate-700 dark:text-slate-200',
-          accent: 'border-slate-200 dark:border-slate-700'
+          name: 'In pareggio',
+          card: 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/60 dark:border-slate-800',
+          label: 'text-slate-500 dark:text-slate-400',
+          value: 'text-slate-900 dark:text-white',
+          sub: 'text-slate-500 dark:text-slate-400'
         },
         losing: {
-          label: 'In erosione',
-          badge: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+          name: 'In erosione',
+          card: 'bg-rose-500/10 border-rose-500/30',
+          label: 'text-rose-600 dark:text-rose-400',
           value: 'text-rose-600 dark:text-rose-400',
-          accent: 'border-rose-500/25 dark:border-rose-500/30'
+          sub: 'text-rose-600/80 dark:text-rose-300/80'
         }
       }[regime];
     }
 
+    // Due metriche di ritmo mostrate come card nella griglia dei KPI
     function renderCycleBalance(stats) {
-      const box = document.getElementById('cycle-balance-card');
-      if (!box) return;
+      const cycleCard = document.getElementById('metric-cycle-card');
+      const trendCard = document.getElementById('metric-trend-card');
+      if (!cycleCard || !trendCard) return;
 
-      const segments = [];
+      const items = [];
 
-      // Metrica 1: ciclo annuale (solo se i mesi dall'assunzione sono un multiplo positivo di 12)
+      // Delta del ciclo (solo se i mesi dall'assunzione sono un multiplo positivo di 12)
       const monthsCount = Number(stats?.cycleBalance) || 0;
       if (monthsCount > 0 && monthsCount % 12 === 0) {
         const years = monthsCount / 12;
-        const value = stats?.remainingHours / getHoursPerDay() / years;
-        segments.push({
-          value,
+        items.push({
+          el: cycleCard,
+          label: 'Delta ciclo',
+          value: stats?.remainingHours / getHoursPerDay() / years,
           caption: `dopo ${years} ${years === 1 ? 'anno' : 'anni'}`
         });
       }
 
-      // Metrica 2: media sulla finestra di pianificazione (almeno 12 mesi)
+      // Delta degli ultimi 12 mesi della finestra di pianificazione
       const trend = computeWindowTrend();
       if (trend) {
-        segments.push({
+        items.push({
+          el: trendCard,
+          label: 'Delta ultimi 12 mesi',
           value: trend.annualDays,
-          caption: 'ultimi 12 mesi'
+          caption: 'media annua'
         });
       }
 
-      if (segments.length === 0) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
-      }
+      [cycleCard, trendCard].forEach((el) => {
+        if (!items.some((item) => item.el === el)) {
+          el.className = 'hidden';
+          el.innerHTML = '';
+        }
+      });
 
-      // Righe alte come i controlli (40px), affiancate se c'è spazio e impilate se stretto, senza testo tagliato
-      box.className = 'flex flex-wrap items-start gap-2 w-full sm:w-auto self-start md:self-auto max-w-full min-w-0';
-
-      const html = segments.map((seg) => {
-        const meta = getRegimeMeta(seg.value);
-        const sign = seg.value > 1e-9 ? '+' : seg.value < -1e-9 ? '-' : '';
-        return `
-          <div class="w-full sm:w-auto max-w-full rounded-xl bg-slate-100 dark:bg-slate-800 px-3 min-h-[40px] py-1.5 flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badge}">${meta.label}</span>
-            <span class="text-xs font-bold tracking-tight ${meta.value}">${sign}${formatNum(Math.abs(seg.value), 1)} gg/anno</span>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400">${seg.caption}</span>
-          </div>`;
-      }).join('');
-
-      box.innerHTML = html;
+      // Se ce n'è una sola occupa tutta la riga
+      const span = items.length === 1 ? 'col-span-2 sm:col-span-6' : 'col-span-1 sm:col-span-3';
+      items.forEach((item) => {
+        const meta = getRegimeMeta(item.value);
+        const sign = item.value > 1e-9 ? '+' : item.value < -1e-9 ? '-' : '';
+        item.el.className = `${span} rounded-xl p-3.5 border transition-colors flex flex-col sm:block items-center text-center sm:text-left ${meta.card}`;
+        item.el.innerHTML = `
+          <div>
+            <div class="text-xs font-medium ${meta.label}">${item.label}</div>
+            <div class="text-xl sm:text-2xl font-extrabold mt-0.5 ${meta.value}">${sign}${formatNum(Math.abs(item.value), 1)} gg/anno</div>
+          </div>
+          <div class="text-xs ${meta.sub} sm:mt-0.5 text-center sm:text-left">${meta.name} • ${item.caption}</div>
+        `;
+      });
     }
 
     function renderAll(syncInputs = true) {
