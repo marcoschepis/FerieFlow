@@ -57,6 +57,16 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
+    .no-select input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    /* Attiva mentre si tiene premuto su un giorno: blocca la selezione ovunque */
+    html.ff-holding, html.ff-holding * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
   </style>
 </head>
 <body class="bg-slate-200/70 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-8">
@@ -291,7 +301,7 @@
   </div>
 
   <!-- Modale ore del giorno (click prolungato sul calendario) -->
-  <div id="hours-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4">
+  <div id="hours-modal" class="no-select hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <div class="text-center sm:text-left">
         <h3 class="text-base font-bold">Ore di ferie nel giorno</h3>
@@ -1555,6 +1565,7 @@
         if (isNonWorkingDay(fromISO(iso))) return;
         longPressOrigin = { x: e.clientX, y: e.clientY };
         longPressFired = false;
+        document.documentElement.classList.add('ff-holding');
         cancelLongPress();
         longPressTimer = setTimeout(() => {
           longPressTimer = null;
@@ -1576,6 +1587,26 @@
           // il click che segue un click prolungato va ignorato; poi il flag si azzera
           if (longPressFired) setTimeout(() => { longPressFired = false; }, 400);
         });
+      });
+
+      // Finché il dito è premuto: niente selezione di testo né menu del browser, anche sulla finestra che compare sotto il dito
+      function releaseHolding() {
+        document.documentElement.classList.remove('ff-holding');
+      }
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup'].forEach((type) => {
+        document.addEventListener(type, () => setTimeout(releaseHolding, 50), true);
+      });
+      document.addEventListener('selectionchange', () => {
+        if (!document.documentElement.classList.contains('ff-holding')) return;
+        try { window.getSelection && window.getSelection().removeAllRanges(); } catch {}
+      });
+      document.addEventListener('contextmenu', (e) => {
+        if (document.documentElement.classList.contains('ff-holding') || !hoursModal.classList.contains('hidden')) {
+          if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+        }
+      });
+      hoursModal.addEventListener('selectstart', (e) => {
+        if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
       });
 
       // Evita il menu contestuale del browser e la selezione di testo sui giorni
