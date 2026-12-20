@@ -52,7 +52,7 @@
       border-radius: 9999px;
     }
     /* Evita selezione testo durante click rapidi sui giorni */
-    .no-select {
+    .no-select, .no-select * {
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -1491,6 +1491,7 @@
       let longPressTimer = null;
       let longPressOrigin = null;
       let longPressFired = false;
+      let suppressClickUntil = 0;
       let hoursIso = null;
 
       function clampDayHours(value) {
@@ -1532,6 +1533,7 @@
         hoursInput.value = isSelected ? getDayHours(iso) : hpd / 2;
         hoursRemoveBtn.classList.toggle('hidden', !isSelected);
         refreshHoursModal();
+        try { window.getSelection && window.getSelection().removeAllRanges(); } catch {}
         hoursModal.classList.remove('hidden');
       }
 
@@ -1557,6 +1559,7 @@
         longPressTimer = setTimeout(() => {
           longPressTimer = null;
           longPressFired = true;
+          suppressClickUntil = Date.now() + 800;
           try { navigator.vibrate && navigator.vibrate(15); } catch {}
           openHoursModal(iso);
         }, LONG_PRESS_MS);
@@ -1575,15 +1578,29 @@
         });
       });
 
-      // Evita il menu contestuale del browser sui giorni
+      // Evita il menu contestuale del browser e la selezione di testo sui giorni
       calendarEl.addEventListener('contextmenu', (e) => {
         if (e.target.closest('button[data-iso]')) e.preventDefault();
       });
+      calendarEl.addEventListener('selectstart', (e) => e.preventDefault());
+
+      // Su touch, annulla il tocco che segue un click prolungato così non genera il click sul giorno
+      calendarEl.addEventListener('touchend', (e) => {
+        if (longPressFired && e.cancelable) e.preventDefault();
+      }, { passive: false });
+
+      // Qualsiasi click che arrivi subito dopo il click prolungato viene ignorato
+      document.addEventListener('click', (e) => {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
 
       calendarEl.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-iso]');
         if (!btn) return;
-        if (longPressFired) {
+        if (longPressFired || Date.now() < suppressClickUntil) {
           longPressFired = false;
           return;
         }
@@ -1606,6 +1623,28 @@
         refreshHoursModal();
       });
       document.getElementById('hours-cancel').addEventListener('click', closeHoursModal);
+
+      // Chiudi cliccando fuori dal popup (solo se il tocco è iniziato e finito sullo sfondo)
+      let hoursDownOnBackdrop = false;
+      hoursModal.addEventListener('pointerdown', (e) => { hoursDownOnBackdrop = e.target === hoursModal; });
+      hoursModal.addEventListener('click', (e) => {
+        if (e.target === hoursModal && hoursDownOnBackdrop) closeHoursModal();
+        hoursDownOnBackdrop = false;
+      });
+
+      const confirmModalEl = document.getElementById('confirm-modal');
+      let confirmDownOnBackdrop = false;
+      confirmModalEl.addEventListener('pointerdown', (e) => { confirmDownOnBackdrop = e.target === confirmModalEl; });
+      confirmModalEl.addEventListener('click', (e) => {
+        if (e.target === confirmModalEl && confirmDownOnBackdrop) document.getElementById('confirm-cancel').click();
+        confirmDownOnBackdrop = false;
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!hoursModal.classList.contains('hidden')) closeHoursModal();
+        else if (!confirmModalEl.classList.contains('hidden')) document.getElementById('confirm-cancel').click();
+      });
 
       document.getElementById('hours-ok').addEventListener('click', () => {
         if (!hoursIso) return;
